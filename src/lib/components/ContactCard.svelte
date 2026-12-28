@@ -24,42 +24,35 @@
 
 <style>
 	.contact {
-		display: inline-flex;
+		display: flex;
 		flex-direction: column;
+		align-items: flex-start;
 		gap: 4px;
-		font-family: 'Spline Sans Mono', monospace;
-		text-decoration: none;
-		border: 1px solid #3c4a63;
-		background: #11151c;
-		padding: 11px 18px;
-		color: #eef1ea;
-	}
-	button.contact {
-		font-size: inherit;
+		width: 100%;
+		padding: 20px 0;
+		border: 0;
+		border-top: 1px solid var(--line);
+		background: none;
+		color: inherit;
+		font: inherit;
 		text-align: left;
+		text-decoration: none;
 		cursor: pointer;
 	}
 	.contact-label {
-		font-size: 0.68rem;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: #93a0b5;
+		color: var(--muted);
 	}
 	.contact-val {
-		color: #93a0b5;
+		font-size: clamp(1.15rem, 2vw, 1.5rem);
+		font-weight: 560;
+		color: var(--accent);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 6px;
 	}
-	a.contact .contact-val {
-		color: inherit;
-	}
-	.contact:hover .contact-val {
-		color: inherit;
-	}
-	.contact:hover {
-		background: var(--accent);
-		color: var(--accent-ink);
-		border-color: var(--accent);
-	}
-	.contact:hover .contact-label {
-		color: var(--accent-ink);
+	@media (hover: hover) {
+		.contact:hover .contact-val {
+			color: inherit;
+		}
 	}
 </style>

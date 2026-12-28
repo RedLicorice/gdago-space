@@ -1,51 +1,44 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import Spine from '#lib/components/Spine.svelte';
 	import Hero from '#lib/components/Hero.svelte';
 	import Section from '#lib/components/Section.svelte';
+	import CaseCard from '#lib/components/CaseCard.svelte';
+	import Path from '#lib/components/Path.svelte';
 	import Carousel from '#lib/components/Carousel.svelte';
 	import ProjectCard from '#lib/components/ProjectCard.svelte';
 	import Vision from '#lib/components/Vision.svelte';
 	import Footer from '#lib/components/Footer.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import { copy } from '#lib/content/copy.ts';
-	import { builds, playgrounds } from '#lib/content/projects.ts';
-	import { startFlicker } from '#lib/flicker.ts';
-
-	onMount(() => startFlicker());
+	import { builds, cases, playgrounds } from '#lib/content/projects.ts';
 </script>
 
-<svelte:head>
-	<title>gdago</title>
-	<meta
-		name="description"
-		content="Giuseppe D'Agostino — curious builder, pragmatic by choice. Systems built from scratch, and playgrounds to click through."
-	/>
-</svelte:head>
+<Seo title="Giuseppe D’Agostino, gdago" description={copy.hero.lede} path="/" />
 
-<Spine />
+<Hero />
 
-<div class="wrap">
-	<Hero />
+<Section id="work" title={copy.work.title} desc={copy.work.desc}>
+	{#each cases as study (study.slug)}
+		<CaseCard {study} />
+	{/each}
+</Section>
 
-	<Section id="builds" title={copy.builds.title} desc={copy.builds.desc}>
-		<Carousel>
-			{#each builds as project (project.slug)}
-				<ProjectCard {project} />
-			{/each}
-		</Carousel>
-	</Section>
+<Path />
 
-	<Section id="games" title={copy.playgrounds.title} desc={copy.playgrounds.desc}>
-		<Carousel>
-			{#each playgrounds as project (project.slug)}
-				<ProjectCard {project} />
-			{/each}
-		</Carousel>
-	</Section>
-</div>
+<Section id="builds" title={copy.builds.title} desc={copy.builds.desc}>
+	<Carousel>
+		{#each builds as project (project.slug)}
+			<ProjectCard {project} />
+		{/each}
+	</Carousel>
+</Section>
+
+<Section id="play" title={copy.playgrounds.title} desc={copy.playgrounds.desc}>
+	<Carousel>
+		{#each playgrounds as project (project.slug)}
+			<ProjectCard {project} />
+		{/each}
+	</Carousel>
+</Section>
 
 <Vision />
-
-<div class="wrap">
-	<Footer />
-</div>
+<Footer />

@@ -1,32 +1,23 @@
 <script lang="ts">
+	import Block from './Block.svelte';
 	import T from '../T.svelte';
 	import type { Bi } from '#lib/content/types.ts';
 
 	let { title, body }: { title: Bi; body: Bi[] } = $props();
 </script>
 
-<section>
-	<div class="section-head"><h2><T v={title} /></h2></div>
-	<div class="story">
-		{#each body as p, i (i)}
-			<p><T v={p} /></p>
-		{/each}
-	</div>
-</section>
+<Block {title} split>
+	{#each body as p, i (i)}
+		<p><T v={p} /></p>
+	{/each}
+</Block>
 
 <style>
-	.story {
-		max-width: 62ch;
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-	}
 	p {
-		margin: 0;
-		font-size: 1.05rem;
-		color: var(--text-muted);
+		max-width: 60ch;
+		font-size: clamp(1.1rem, 1.5vw, 1.3rem);
 	}
-	p:last-child {
-		color: var(--text);
+	p + p {
+		margin-top: 1em;
 	}
 </style>

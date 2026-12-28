@@ -11,7 +11,7 @@
 	let atStart = $state(true);
 	let atEnd = $state(false);
 
-	const step = () => (grid.querySelector('.panel')?.getBoundingClientRect().width ?? 299) + 1;
+	const step = () => (grid.firstElementChild?.getBoundingClientRect().width ?? 300) + 12;
 	const update = () => {
 		atStart = grid.scrollLeft <= 4;
 		atEnd = grid.scrollLeft >= grid.scrollWidth - grid.clientWidth - 4;
@@ -25,89 +25,62 @@
 
 <svelte:window onresize={update} />
 
-<div class="carousel">
-	<div class="panel-grid" bind:this={grid} onscroll={update}>
-		{@render children()}
-	</div>
-	{#if canHover}
+<div class="panel-grid" bind:this={grid} onscroll={update}>
+	{@render children()}
+</div>
+{#if canHover && !(atStart && atEnd)}
+	<div class="buttons">
 		<button
 			type="button"
-			class="carousel-btn prev"
 			aria-label={copy.carouselPrevAria[i18n.lang]}
 			disabled={atStart}
 			onclick={() => grid.scrollBy({ left: -step(), behavior: 'smooth' })}>←</button
 		>
 		<button
 			type="button"
-			class="carousel-btn next"
 			aria-label={copy.carouselNextAria[i18n.lang]}
 			disabled={atEnd}
 			onclick={() => grid.scrollBy({ left: step(), behavior: 'smooth' })}>→</button
 		>
-	{/if}
-</div>
+	</div>
+{/if}
 
 <style>
-	.carousel {
-		position: relative;
-	}
 	.panel-grid {
 		display: flex;
-		gap: 18px;
+		gap: 12px;
 		overflow-x: auto;
 		overflow-y: hidden;
 		scroll-snap-type: x mandatory;
-		-webkit-overflow-scrolling: touch;
 		scrollbar-width: none;
-		padding-bottom: 2px;
 		/* the carousel scrolls sideways itself, even though the page does not */
 		touch-action: pan-x pan-y;
 	}
 	.panel-grid::-webkit-scrollbar {
 		display: none;
 	}
-	.carousel-btn {
-		position: absolute;
-		top: 50%;
-		transform: translateY(-50%);
-		z-index: 5;
-		width: 36px;
-		height: 36px;
-		border-radius: 50%;
-		border: 1px solid var(--line-strong);
-		background: color-mix(in srgb, var(--surface) 82%, transparent);
-		backdrop-filter: blur(6px);
-		color: var(--text);
+	.buttons {
 		display: flex;
-		align-items: center;
-		justify-content: center;
+		gap: 8px;
+		margin-top: 16px;
+	}
+	button {
+		width: 48px;
+		height: 48px;
+		border: 1px solid var(--ink);
+		border-radius: 24px;
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-size: 1.2rem;
 		cursor: pointer;
-		font-family: 'Spline Sans Mono', monospace;
-		font-size: 1rem;
-		line-height: 1;
-		transition:
-			background 0.2s ease,
-			color 0.2s ease,
-			opacity 0.2s ease;
 	}
-	.carousel-btn:hover {
-		background: var(--accent-2);
-		color: var(--accent-ink);
+	button:hover {
+		background: var(--ink);
+		color: var(--paper);
 	}
-	.carousel-btn.prev {
-		left: -16px;
-	}
-	.carousel-btn.next {
-		right: -16px;
-	}
-	.carousel-btn:disabled {
-		opacity: 0.25;
-		cursor: default;
+	button:disabled {
+		opacity: 0.3;
 		pointer-events: none;
-	}
-	@media (max-width: 640px) {
-		.carousel-btn {
-			display: none;
-		}
 	}
 </style>

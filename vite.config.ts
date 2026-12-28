@@ -22,13 +22,13 @@ export default defineConfig({
 					name: 'gdago',
 					short_name: 'gdago',
 					description:
-						"Giuseppe D'Agostino — systems built from scratch, and playgrounds to click through.",
+						"Giuseppe D'Agostino: AI agents, embedded devices and distributed software, from idea to production.",
 					start_url: '/',
 					scope: '/',
 					display: 'standalone',
 					orientation: 'portrait',
-					background_color: '#0b0a0c',
-					theme_color: '#0b0a0c',
+					background_color: '#e8eaed',
+					theme_color: '#e8eaed',
 					icons: [
 						{ src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
 						{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
@@ -43,26 +43,20 @@ export default defineConfig({
 				},
 				generateSW: {
 					globPatterns: [
-						'client/**/*.{js,css,ico,png,svg,webp,webmanifest}',
+						'client/*.{ico,svg,webmanifest}',
+						'client/{pwa,maskable,apple}*.png',
+						'client/_app/**/*.{js,css}',
+						// Latin only: the other alphabets are cached if a page ever asks for them
+						'client/_app/**/*-latin-w*-normal*.woff2',
 						'prerendered/**/*.html'
 					],
-					// the web fonts live on Google's CDN: keep them for offline use
 					runtimeCaching: [
 						{
-							urlPattern: /^https:\/\/fonts\.googleapis\.com\//,
-							handler: 'StaleWhileRevalidate',
-							options: { cacheName: 'google-fonts-css' }
-						},
-						{
-							urlPattern: /^https:\/\/fonts\.gstatic\.com\//,
+							urlPattern: /\/img\/[\w-]+\.webp$|\.woff2$/,
 							handler: 'CacheFirst',
 							options: {
-								cacheName: 'google-fonts-files',
-								expiration: {
-									maxEntries: 20,
-									maxAgeSeconds: 60 * 60 * 24 * 365
-								},
-								cacheableResponse: { statuses: [0, 200] }
+								cacheName: 'media',
+								expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 30 }
 							}
 						}
 					]

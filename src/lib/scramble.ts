@@ -2,8 +2,9 @@
 // left to right, then the real markup snaps back in — a cipher-breaking flourish on
 // every language swap. One shared rAF loop drives all running jobs.
 
-const CHARS = 'アイウエオカキクケコサシスセソタチツテト0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%&*+=<>/\\|[]{}~^';
-const ACCENTS = ['sc-a', 'sc-b', 'sc-c']; // cyan, green, coral — the site's accent trio
+const CHARS =
+	'アイウエオカキクケコサシスセソタチツテト0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%&*+=<>/\\|[]{}~^';
+const ACCENTS = ['sc-a'];
 
 const randChar = () => CHARS[Math.floor(Math.random() * CHARS.length)];
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

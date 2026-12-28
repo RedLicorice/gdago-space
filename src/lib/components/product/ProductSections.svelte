@@ -1,6 +1,7 @@
 <script lang="ts">
 	import StoryBlock from './StoryBlock.svelte';
 	import FeatureGrid from './FeatureGrid.svelte';
+	import Metrics from './Metrics.svelte';
 	import Gallery from './Gallery.svelte';
 	import type { ProductSection } from '#lib/content/types.ts';
 
@@ -13,7 +14,11 @@
 		<StoryBlock title={s.title} body={s.body} />
 	{:else if s.kind === 'features'}
 		<FeatureGrid title={s.title} items={s.items} />
-	{:else if s.kind === 'gallery'}
+	{:else if s.kind === 'flow'}
+		<FeatureGrid title={s.title} items={s.steps} ordered />
+	{:else if s.kind === 'metrics'}
+		<Metrics items={s.items} />
+	{:else}
 		<Gallery title={s.title} shots={s.shots} />
 	{/if}
 {/each}

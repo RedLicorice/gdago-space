@@ -1,16 +1,23 @@
-import type { Bi, Project } from './types';
-import { quizzer } from './products/quizzer';
-
-const bi = (en: string, it: string): Bi => ({ en, it });
+import { bi } from './bi.ts';
+import { aiGod } from './products/aiGod.ts';
+import { homeflow } from './products/homeflow.ts';
+import { minerva } from './products/minerva.ts';
+import { nexusPatch } from './products/nexusPatch.ts';
+import { quizzer } from './products/quizzer.ts';
+import { thingOs } from './products/thingOs.ts';
+import type { CaseStudy, Project } from './types.ts';
 
 const status = {
-	runningNotPublic: bi('running, not public', 'attivo, non pubblico'),
-	playIt: bi('play it', 'gioca'),
-	tryIt: bi('try it', 'provalo'),
-	seeMore: bi('see more', 'scopri')
+	runningNotPublic: bi('Running, not public', 'Attivo, non pubblico'),
+	playIt: bi('Play it', 'Gioca'),
+	tryIt: bi('Try it', 'Provalo'),
+	seeMore: bi('See more', 'Scopri')
 };
 
-/** "Built from scratch" */
+/** "Selected work", in home-page order */
+export const cases: CaseStudy[] = [minerva, aiGod, thingOs, nexusPatch, homeflow];
+
+/** "Also running" */
 export const builds: Project[] = [
 	{
 		slug: 'quizzer',
@@ -19,7 +26,7 @@ export const builds: Project[] = [
 		tags: ['PWA', 'offline', 'exam sim', 'react'],
 		desc: bi(
 			'A study app I built to teach myself. Exam simulations, practice mode and flashcards, installable and fully offline. It imports Directrev-format <span class="mono">.md</span> datasets for free. Private datasets (MuleSoft Developer 1, AWS DVA-C02) are available on request. Made to learn, kept because it works.',
-			"Un'app di studio che ho costruito per insegnare a me stesso. Simulazioni d'esame, modalità pratica e flashcard, installabile e completamente offline. Importa gratis dataset <span class=\"mono\">.md</span> in formato Directrev. I dataset privati (MuleSoft Developer 1, AWS DVA-C02) sono disponibili su richiesta. Nata per imparare, tenuta perché funziona."
+			'Un\'app di studio che ho costruito per insegnare a me stesso. Simulazioni d\'esame, modalità pratica e flashcard, installabile e completamente offline. Importa gratis dataset <span class="mono">.md</span> in formato Directrev. I dataset privati (MuleSoft Developer 1, AWS DVA-C02) sono disponibili su richiesta. Nata per imparare, tenuta perché funziona.'
 		),
 		status: status.seeMore,
 		product: quizzer
@@ -41,16 +48,6 @@ export const builds: Project[] = [
 		desc: bi(
 			"Unifies server logs with the diagnostics a client agent collects on users' machines, in one timeline. Ships an MCP endpoint so a coding agent can read both live while it iterates — the thing that makes AI-assisted debugging verifiable instead of vibes.",
 			"Unisce i log del server con la diagnostica che un agente client raccoglie sulle macchine degli utenti, in un'unica timeline. Espone un endpoint MCP così un coding agent può leggere entrambi in tempo reale mentre itera — la cosa che rende il debug assistito dall'AI verificabile, non a sensazione."
-		),
-		status: status.runningNotPublic
-	},
-	{
-		slug: 'nexus-patch',
-		name: 'Nexus Patch System',
-		tags: ['python', 'fastapi', 'c#/.net'],
-		desc: bi(
-			'OAuth2 with proactive refresh behind a swappable interface, OpenAPI REST surface, a C# desktop client. In production it ships a 2 GB+ client update in about two and a half minutes.',
-			"OAuth2 con refresh proattivo dietro un'interfaccia intercambiabile, superficie REST OpenAPI, un client desktop in C#. In produzione distribuisce un aggiornamento client di oltre 2 GB in circa due minuti e mezzo."
 		),
 		status: status.runningNotPublic
 	}
@@ -93,4 +90,4 @@ export const playgrounds: Project[] = [
 	}
 ];
 
-export const allProjects: Project[] = [...builds, ...playgrounds];
+export const allProjects: Project[] = [...cases, ...builds, ...playgrounds];

@@ -3,6 +3,9 @@ export type Lang = 'en' | 'it';
 /** A string in every supported language. May contain trusted inline HTML. */
 export type Bi = Record<Lang, string>;
 
+/** The animated character drawings in `gfx/ascii.ts`. */
+export type SceneName = 'federation' | 'world' | 'dial' | 'packets' | 'house';
+
 export interface Cta {
 	label: Bi;
 	href: string;
@@ -15,17 +18,34 @@ export interface Feature {
 	text: Bi;
 }
 
-/** A screenshot slot. Without `src` the gallery draws a placeholder frame. */
+export interface Metric {
+	value: Bi;
+	label: Bi;
+}
+
+export interface Picture {
+	src: string;
+	alt: Bi;
+	width: number;
+	height: number;
+	/** source or licence line, shown wherever the picture stands without a caption */
+	credit?: Bi;
+}
+
+/** A screenshot slot. Without `picture` the gallery draws a placeholder frame. */
 export interface Shot {
 	caption: Bi;
 	shape: 'wide' | 'tall';
-	src?: string;
+	picture?: Picture;
 }
 
 /** The blocks a product page is composed of, rendered in order. */
 export type ProductSection =
 	| { kind: 'story'; title: Bi; body: Bi[] }
 	| { kind: 'features'; title: Bi; items: Feature[] }
+	/** steps that happen in this order */
+	| { kind: 'flow'; title: Bi; steps: Feature[] }
+	| { kind: 'metrics'; items: Metric[] }
 	| { kind: 'gallery'; title: Bi; shots: Shot[] };
 
 export interface Product {
@@ -38,7 +58,7 @@ export interface Product {
 }
 
 export interface Project {
-	/** stable id, also the future product-page route segment */
+	/** stable id, also the product-page route segment */
 	slug: string;
 	name: string;
 	/** public link; absent = running but not public */
@@ -48,4 +68,12 @@ export interface Project {
 	status: Bi;
 	/** when present the card links to the product page /<slug>/ instead of `href` */
 	product?: Product;
+	scene?: SceneName;
+	cover?: Picture;
+}
+
+/** A project with its own full-width block on the home page. */
+export interface CaseStudy extends Project {
+	product: Product;
+	scene: SceneName;
 }

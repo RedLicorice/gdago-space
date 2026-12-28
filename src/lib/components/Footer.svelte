@@ -2,39 +2,34 @@
 	import T from './T.svelte';
 	import ContactCard from './ContactCard.svelte';
 	import { copy } from '#lib/content/copy.ts';
+	import { stretch } from '#lib/motion.ts';
 </script>
 
-<footer>
-	<div class="footer-head" id="hello">
-		<h2><T v={copy.footer.title} /></h2>
-	</div>
-	<div class="contact-row">
-		<ContactCard label={copy.footer.play} user="contact" domain="gdago.space" />
-		<ContactCard label={copy.footer.business} user="recruiting" domain="gdago.space" />
-		<noscript>
-			<p class="mono">contact [at] gdago [dot] space<br />recruiting [at] gdago [dot] space</p>
-		</noscript>
+<footer class="on-ink" id="hello">
+	<div class="wrap">
+		<h2 use:stretch><T v={copy.footer.title} /></h2>
+		<div class="contacts">
+			<ContactCard label={copy.footer.business} user="recruiting" domain="gdago.space" />
+			<ContactCard label={copy.footer.play} user="contact" domain="gdago.space" />
+			<noscript>
+				<p class="mono">recruiting [at] gdago [dot] space<br />contact [at] gdago [dot] space</p>
+			</noscript>
+		</div>
+		<p class="signature"><T v={copy.footer.signature} /></p>
 	</div>
 </footer>
 
 <style>
 	footer {
-		padding-block: clamp(40px, 7vw, 80px) 50px;
+		padding-block: clamp(72px, 10vw, 144px) max(32px, env(safe-area-inset-bottom));
 	}
-	.footer-head {
-		display: flex;
-		justify-content: space-between;
-		align-items: flex-end;
-		flex-wrap: wrap;
-		gap: 20px;
+	.contacts {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+		gap: 0 48px;
+		margin-block: clamp(32px, 5vw, 64px) clamp(56px, 8vw, 112px);
 	}
-	.footer-head h2 {
-		font-size: clamp(1.8rem, 4vw, 2.8rem);
-	}
-	.contact-row {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 14px;
-		margin-top: 18px;
+	.signature {
+		color: var(--muted);
 	}
 </style>

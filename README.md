@@ -9,16 +9,18 @@ npm install
 npm run dev        # dev server
 npm run check      # type + svelte checks
 npm run build      # static site into build/
-npm run preview    # serve build/ locally — test this before pushing
+npm run preview    # serve build/ locally: test this before pushing
 ```
 
 ## Structure
 
-- `src/routes/+page.svelte` — the home page, composed from components.
-- `src/lib/components/` — one component per page block (`Topbar`, `Hero`, `Section`, `Carousel`, `ProjectCard`, `Vision`, `Footer`, …).
-- `src/lib/content/` — all copy and project data, typed and bilingual (`{ en, it }`). Cards and, later, product pages read from here.
-- `src/lib/i18n.svelte.ts` — language state: EN by default, IT if the browser asks, saved choice wins.
-- `src/lib/{scrollTheme,scramble,flicker,faviconNeon}.ts` — the page's behaviours, kept out of the components.
+- `src/routes/`: the home page and `[slug]/`, one page per project that has a `product`.
+- `src/lib/components/`: one component per page block; `product/` holds the blocks of a project page.
+- `src/lib/content/`: all copy and project data, typed and bilingual (`{ en, it }`). To add a project page, write a file in `products/` and list it in `projects.ts`.
+- `src/lib/gfx/`: the drawings. `heroShader.ts` (rings of text, chrome console, dithered edge), `ascii.ts` (one character scene per project), `bayer.ts` (dither matrix used on photos).
+- `src/lib/motion.ts`: GSAP setup, reduced-motion check, run-only-while-visible ticker.
+- `src/lib/i18n.svelte.ts`: language state. EN by default, IT if the browser asks, a saved choice wins.
+- `static/img/`: pictures, WebP, metadata stripped.
 
 ## Deploy
 
