@@ -5,17 +5,26 @@ import { minerva } from './products/minerva.ts';
 import { nexusPatch } from './products/nexusPatch.ts';
 import { quizzer } from './products/quizzer.ts';
 import { thingOs } from './products/thingOs.ts';
+import type { FormName } from '#lib/gfx/heroShader.ts';
 import type { CaseStudy, Project } from './types.ts';
 
 const status = {
 	runningNotPublic: bi('Running, not public', 'Attivo, non pubblico'),
 	playIt: bi('Play it', 'Gioca'),
 	tryIt: bi('Try it', 'Provalo'),
-	seeMore: bi('See more', 'Scopri')
+	seeMore: bi('See more', 'Scopri'),
+	source: bi('Source on GitHub', 'Codice su GitHub')
 };
 
 /** "Selected work", in home-page order */
 export const cases: CaseStudy[] = [minerva, aiGod, thingOs, nexusPatch, homeflow];
+
+/** The forms the hero's metal goes through, in order. */
+export const heroForms: { form: FormName; project?: CaseStudy }[] = [
+	{ form: 'console' },
+	{ form: 'prompt' },
+	...cases.map((project) => ({ form: project.form, project }))
+];
 
 /** "Also running" */
 export const builds: Project[] = [
@@ -34,12 +43,13 @@ export const builds: Project[] = [
 	{
 		slug: 'gogitit',
 		name: 'GoGitIt',
+		href: 'https://github.com/RedLicorice/GoGitIt',
 		tags: ['go', 'svelte', 'websocket', 'tailscale'],
 		desc: bi(
 			'The repo lived on a network share and Git over it was slow, so the computation moved to where the data already was. One working copy, many stations, near-local <span class="mono">git status</span> from anywhere.',
 			'Il repo viveva su una share di rete e Git lì sopra era lento, così il calcolo si è spostato dove i dati già stavano. Una sola working copy, tante postazioni, <span class="mono">git status</span> quasi locale da qualsiasi punto.'
 		),
-		status: status.runningNotPublic
+		status: status.source
 	},
 	{
 		slug: 'loghub',

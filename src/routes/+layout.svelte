@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { onNavigate } from '$app/navigation';
+	import { afterNavigate } from '$app/navigation';
 	import '@fontsource-variable/anybody/wdth.css';
 	import '@fontsource-variable/geist/wght.css';
 	import '@fontsource-variable/geist-mono/wght.css';
 	import '../app.css';
 	import Topbar from '#lib/components/Topbar.svelte';
 	import { initLang } from '#lib/i18n.svelte.ts';
+	import { reducedMotion } from '#lib/motion.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -17,16 +18,12 @@
 		import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }));
 	});
 
-	// cross-fade between pages with the View Transitions API where the browser has it
-	onNavigate((navigation) => {
-		if (!document.startViewTransition) return;
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
-				resolve();
-				await navigation.complete;
-			});
-		});
+	let page: HTMLDivElement;
+
+	// new pages fade in. No view transition: WebKit rescales its page snapshots
+	afterNavigate(({ type }) => {
+		if (type === 'enter' || reducedMotion()) return;
+		page.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
 	});
 </script>
 
@@ -37,4 +34,4 @@
 
 <Topbar />
 
-{@render children()}
+<div bind:this={page}>{@render children()}</div>

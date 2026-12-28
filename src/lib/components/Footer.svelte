@@ -2,12 +2,11 @@
 	import T from './T.svelte';
 	import ContactCard from './ContactCard.svelte';
 	import { copy } from '#lib/content/copy.ts';
-	import { stretch } from '#lib/motion.ts';
 </script>
 
 <footer class="on-ink" id="hello">
 	<div class="wrap">
-		<h2 use:stretch><T v={copy.footer.title} /></h2>
+		<h2><T v={copy.footer.title} /></h2>
 		<div class="contacts">
 			<ContactCard label={copy.footer.business} user="recruiting" domain="gdago.space" />
 			<ContactCard label={copy.footer.play} user="contact" domain="gdago.space" />

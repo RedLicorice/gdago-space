@@ -1,4 +1,5 @@
 import { bi } from '../bi.ts';
+import { thingRepos } from '../repos.ts';
 import { closing } from './shared.ts';
 import type { CaseStudy, Picture } from '../types.ts';
 
@@ -28,6 +29,7 @@ export const thingOs: CaseStudy = {
 	name: 'thinG OS',
 	tags: ['Embedded', 'IoT', 'ESP32-S3', 'Secure OTA', 'Companion app'],
 	scene: 'dial',
+	form: 'dial',
 	cover,
 	desc: bi(
 		'An operating system for small round devices, with signed apps, updates that roll back by themselves, and a companion app on the iPhone.',
@@ -166,6 +168,11 @@ export const thingOs: CaseStudy = {
 						)
 					}
 				]
+			},
+			{
+				kind: 'repos',
+				title: bi('Read the source', 'Leggi il codice'),
+				repos: thingRepos
 			},
 			{
 				kind: 'story',

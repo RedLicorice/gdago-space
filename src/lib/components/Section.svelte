@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import T from './T.svelte';
-	import { stretch } from '#lib/motion.ts';
 	import type { Bi } from '#lib/content/types.ts';
 
 	let { id, title, desc, children }: { id: string; title: Bi; desc: Bi; children: Snippet } =
@@ -10,7 +9,7 @@
 
 <section {id} class="wrap">
 	<div class="head">
-		<h2 use:stretch><T v={title} /></h2>
+		<h2><T v={title} /></h2>
 		<p><T v={desc} /></p>
 	</div>
 	{@render children()}

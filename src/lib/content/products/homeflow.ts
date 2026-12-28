@@ -18,6 +18,7 @@ export const homeflow: CaseStudy = {
 	name: 'HomeFlow',
 	tags: ['PropTech', 'BIM / IFC', 'Computer vision', 'MCP agents', 'Design collaboration'],
 	scene: 'house',
+	form: 'house',
 	cover: street,
 	desc: bi(
 		'From a floor plan to a furnished house you can walk through, made with a designer for the people who design homes.',

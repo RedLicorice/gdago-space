@@ -7,6 +7,7 @@ export const nexusPatch: CaseStudy = {
 	name: 'Nexus Patch System',
 	tags: ['Distributed', 'Resilience', 'Performance', 'Zero-downtime publishing', 'OAuth2'],
 	scene: 'packets',
+	form: 'blocks',
 	desc: bi(
 		'Software delivery for a live game client: it finds the fast route, verifies every byte, and never publishes half a build.',
 		'Distribuzione software per il client di un gioco online: trova la rotta veloce, verifica ogni byte e non pubblica mai una build a metà.'

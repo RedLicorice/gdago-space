@@ -1,3 +1,5 @@
+import type { FormName } from '#lib/gfx/heroShader.ts';
+
 export type Lang = 'en' | 'it';
 
 /** A string in every supported language. May contain trusted inline HTML. */
@@ -39,6 +41,15 @@ export interface Shot {
 	picture?: Picture;
 }
 
+/** A public repository. */
+export interface Repo {
+	name: string;
+	href: string;
+	/** SPDX identifier */
+	licence: string;
+	text: Bi;
+}
+
 /** The blocks a product page is composed of, rendered in order. */
 export type ProductSection =
 	| { kind: 'story'; title: Bi; body: Bi[] }
@@ -46,7 +57,8 @@ export type ProductSection =
 	/** steps that happen in this order */
 	| { kind: 'flow'; title: Bi; steps: Feature[] }
 	| { kind: 'metrics'; items: Metric[] }
-	| { kind: 'gallery'; title: Bi; shots: Shot[] };
+	| { kind: 'gallery'; title: Bi; shots: Shot[] }
+	| { kind: 'repos'; title: Bi; repos: Repo[] };
 
 export interface Product {
 	headline: Bi;
@@ -76,4 +88,6 @@ export interface Project {
 export interface CaseStudy extends Project {
 	product: Product;
 	scene: SceneName;
+	/** what the liquid metal in the hero turns into for this project */
+	form: FormName;
 }

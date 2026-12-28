@@ -3,7 +3,7 @@
 	import T from './T.svelte';
 	import CommitChart from './CommitChart.svelte';
 	import { copy } from '#lib/content/copy.ts';
-	import { gsap, reducedMotion, stretch } from '#lib/motion.ts';
+	import { gsap, reducedMotion } from '#lib/motion.ts';
 
 	/** each step's word is wider than the one before: the reach grows */
 	const WIDTHS = [55, 80, 108, 150];
@@ -30,7 +30,7 @@
 
 <section id="path" class="on-ink">
 	<div class="wrap">
-		<h2 use:stretch><T v={copy.path.title} /></h2>
+		<h2><T v={copy.path.title} /></h2>
 		<ol bind:this={list}>
 			{#each copy.path.steps as step, i (i)}
 				<li>

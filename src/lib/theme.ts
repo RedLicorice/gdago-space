@@ -1,3 +1,4 @@
+import { halftoneWipe } from '#lib/gfx/halftone.ts';
 import { reducedMotion } from '#lib/motion.ts';
 
 type Theme = 'light' | 'dark';
@@ -18,10 +19,24 @@ function apply(theme: Theme | null) {
 		.forEach((meta) => (meta.content = paper));
 }
 
-/** Flip the theme. Landing back on the system's own choice drops the override. */
-export function toggleTheme() {
-	const root = document.documentElement;
-	const next: Theme = (root.dataset.theme ?? systemTheme()) === 'dark' ? 'light' : 'dark';
+/** The page colour of a theme that isn't on yet: put it on, read, put it back before any paint. */
+function paperOf(theme: Theme) {
+	const { dataset } = document.documentElement;
+	const before = dataset.theme;
+	dataset.theme = theme;
+	const { backgroundColor } = getComputedStyle(document.body);
+	if (before) dataset.theme = before;
+	else delete dataset.theme;
+	return backgroundColor;
+}
+
+let wipe: gsap.core.Timeline | undefined;
+
+/** Flip the theme from `button`. Landing back on the system's own choice drops the override. */
+export function toggleTheme(button: HTMLElement) {
+	if (wipe?.isActive()) return;
+	const next: Theme =
+		(document.documentElement.dataset.theme ?? systemTheme()) === 'dark' ? 'light' : 'dark';
 	const override = next === systemTheme() ? null : next;
 	try {
 		if (override) localStorage.setItem(KEY, override);
@@ -29,9 +44,9 @@ export function toggleTheme() {
 	} catch {
 		/* storage blocked: the choice lasts for this visit */
 	}
-	if (!document.startViewTransition || reducedMotion()) return apply(override);
-	root.classList.add('theme-swap');
-	document
-		.startViewTransition(() => apply(override))
-		.finished.finally(() => root.classList.remove('theme-swap'));
+	if (reducedMotion()) return apply(override);
+	const box = button.getBoundingClientRect();
+	wipe = halftoneWipe(paperOf(next), box.x + box.width / 2, box.y + box.height / 2, () =>
+		apply(override)
+	);
 }

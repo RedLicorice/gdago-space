@@ -60,7 +60,7 @@
 		.field {
 			order: 0;
 			min-height: 0;
-			height: clamp(260px, 40svh, 480px);
+			height: clamp(280px, 43svh, 480px);
 		}
 		.text {
 			gap: 20px;

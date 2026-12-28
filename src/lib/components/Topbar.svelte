@@ -33,7 +33,7 @@
 			class="theme"
 			type="button"
 			aria-label={copy.themeToggleAria[i18n.lang]}
-			onclick={toggleTheme}
+			onclick={(e) => toggleTheme(e.currentTarget)}
 		>
 			<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
 				<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2" />

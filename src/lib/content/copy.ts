@@ -26,6 +26,7 @@ export const copy = {
 		),
 		location: bi('Rome, full remote', 'Roma, full remote'),
 		work: bi('See the work', 'Guarda i lavori'),
+		nextForm: bi('Change the shape', 'Cambia forma'),
 		/** wraps around the rings: keep the trailing spaces */
 		rings: bi('TAKE IT APART  CHANGE IT  BUILD IT  ', 'SMONTALO  MODIFICALO  COSTRUISCILO  '),
 		console: [
@@ -88,6 +89,13 @@ export const copy = {
 		desc: bi(
 			'Tools I built because the ready-made one was too slow, too rigid, or missing.',
 			'Strumenti nati perché quello già pronto era troppo lento, troppo rigido, o non c’era.'
+		)
+	},
+	open: {
+		title: same('Open source'),
+		desc: bi(
+			'Code you can read. Some of it is ours, some builds on other people’s work, and says so.',
+			'Codice che puoi leggere. In parte nostro, in parte costruito sul lavoro di altri, e lo diciamo.'
 		)
 	},
 	playgrounds: {

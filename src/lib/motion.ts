@@ -22,23 +22,3 @@ export function whileVisible(el: Element, frame: (time: number) => void): () => 
 		gsap.ticker.remove(frame);
 	};
 }
-
-/** Svelte action: a heading stretches along its font's width axis as it scrolls in. */
-export function stretch(node: HTMLElement) {
-	if (reducedMotion()) return;
-	const tween = gsap.fromTo(
-		node,
-		{ fontStretch: '60%' },
-		{
-			fontStretch: '118%',
-			ease: 'none',
-			scrollTrigger: { trigger: node, start: 'top 96%', end: 'top 55%', scrub: 0.4 }
-		}
-	);
-	return {
-		destroy() {
-			tween.scrollTrigger?.kill();
-			tween.kill();
-		}
-	};
-}

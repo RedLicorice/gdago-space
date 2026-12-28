@@ -109,26 +109,6 @@ h3 {
 	color: var(--accent);
 }
 
-/* ---------- theme swap: the new page grows in as a halftone ---------- */
-@property --dot {
-	syntax: '<length>';
-	inherits: false;
-	initial-value: 0px;
-}
-@keyframes halftone {
-	to {
-		--dot: 8px;
-	}
-}
-.theme-swap::view-transition-old(root) {
-	animation: none;
-}
-.theme-swap::view-transition-new(root) {
-	mask: radial-gradient(circle, #000 var(--dot), transparent 0) 0 0 / 10px 10px;
-	mix-blend-mode: normal;
-	animation: halftone 0.55s cubic-bezier(0.4, 0, 0.6, 1) both;
-}
-
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;

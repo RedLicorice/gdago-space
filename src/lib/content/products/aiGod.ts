@@ -19,6 +19,7 @@ export const aiGod: CaseStudy = {
 	name: 'AI-God',
 	tags: ['RAG', 'LLM guardrails', 'Intent routing', 'FinOps', 'Real-time 3D'],
 	scene: 'world',
+	form: 'planet',
 	cover: aeterna,
 	desc: bi(
 		'An online 3D world in the browser, with a resident AI that answers from the game’s own knowledge and spends a model call only when it has to.',

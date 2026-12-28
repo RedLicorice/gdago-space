@@ -16,12 +16,17 @@ npm run preview    # serve build/ locally: test this before pushing
 
 - `src/routes/`: the home page and `[slug]/`, one page per project that has a `product`.
 - `src/lib/components/`: one component per page block; `product/` holds the blocks of a project page.
-- `src/lib/content/`: all copy and project data, typed and bilingual (`{ en, it }`). To add a project page, write a file in `products/` and list it in `projects.ts`.
-- `src/lib/gfx/`: the drawings. `heroShader.ts` (rings of text, chrome console, dithered edge), `ascii.ts` (one character scene per project), `bayer.ts` (dither matrix used on photos).
+- `src/lib/content/`: all copy and project data, typed and bilingual (`{ en, it }`). To add a project page, write a file in `products/` and list it in `projects.ts`. Public repositories are in `repos.ts`.
+- `src/lib/gfx/`: the drawings. `heroShader.ts` (rings of text, liquid chrome that takes the form of a console, a prompt and one object per project, dithered edge), `ascii.ts` (one character scene per project), `bayer.ts` (dither matrix used on photos).
 - `src/lib/motion.ts`: GSAP setup, reduced-motion check, run-only-while-visible ticker.
 - `src/lib/i18n.svelte.ts`: language state. EN by default, IT if the browser asks, a saved choice wins.
 - `src/lib/theme.ts`: light and dark. Follows the system, a choice made with the toggle wins. Colours are `light-dark()` pairs in `app.css`.
 - `static/img/`: pictures, WebP, metadata stripped.
+
+## License
+
+The code is [MIT](LICENSE). The texts in `src/lib/content/`, the pictures in `static/img/` and the pictures made from
+them (`static/og.png`) are not covered: all rights reserved, unless a caption credits someone else.
 
 ## Deploy
 

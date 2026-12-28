@@ -1,4 +1,5 @@
 import { bi, same } from '../bi.ts';
+import { minervaRepos } from '../repos.ts';
 import { closing } from './shared.ts';
 import type { CaseStudy, Picture } from '../types.ts';
 
@@ -15,8 +16,9 @@ const photo: Picture = {
 export const minerva: CaseStudy = {
 	slug: 'minerva',
 	name: 'Minerva',
-	tags: ['Edge AI', 'Agentic', 'Voice', 'Federation', 'Circular hardware'],
+	tags: ['Edge AI', 'Agentic', 'MCP', 'Linux kernel', 'Federation', 'Circular hardware'],
 	scene: 'federation',
+	form: 'owl',
 	cover: photo,
 	desc: bi(
 		'Two phones headed for the bin, given a second life as AI agents. They listen, see, act with permission, and work as a federation.',
@@ -153,8 +155,15 @@ export const minerva: CaseStudy = {
 					{
 						name: bi('Human in the loop', 'Human in the loop'),
 						text: bi(
-							'Sensitive actions wait for a fingerprint or PIN on the phone. Typing “yes” in a chat never counts.',
-							'Le azioni sensibili aspettano impronta o PIN sul telefono. Scrivere “sì” in chat non vale mai.'
+							'An action that needs approval waits for a fingerprint or PIN on the phone. Typing “yes” in a chat never counts.',
+							'Un’azione da approvare aspetta impronta o PIN sul telefono. Scrivere “sì” in chat non vale mai.'
+						)
+					},
+					{
+						name: bi('One gate for every tool', 'Un solo varco per gli strumenti'),
+						text: bi(
+							'Phone tools, scripts and MCP servers go through the same permission engine before they run, and every decision is logged.',
+							'Strumenti del telefono, script e server MCP passano dallo stesso motore dei permessi prima di partire, e ogni decisione resta nel registro.'
 						)
 					},
 					{
@@ -172,6 +181,11 @@ export const minerva: CaseStudy = {
 						)
 					}
 				]
+			},
+			{
+				kind: 'repos',
+				title: bi('Down to the kernel', 'Fino al kernel'),
+				repos: minervaRepos
 			},
 			{
 				kind: 'story',
