@@ -122,6 +122,8 @@ export const copy = {
 	},
 	footer: {
 		title: bi('Got something to take apart?', 'Hai qualcosa da smontare?'),
+		/** wraps around the rings: keep the trailing spaces */
+		rings: bi('LET’S TAKE IT APART TOGETHER  ', 'SMONTIAMOLO INSIEME  '),
 		play: bi('Just curious', 'Solo curiosità'),
 		business: bi('Let’s talk work', 'Parliamo di lavoro'),
 		reveal: bi('Show the address', 'Mostra l’indirizzo'),

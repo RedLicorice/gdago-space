@@ -22,6 +22,19 @@ export function phraseStrip(phrase: string): HTMLCanvasElement {
 	return canvas;
 }
 
+/** A page of characters, one per cell, `text` running on from row to row. */
+export function letterPage(text: string, cols: number, rows: number, cell: [number, number]) {
+	const { canvas, ctx } = canvas2d(Math.round(cols * cell[0]), Math.round(rows * cell[1]));
+	ctx.font = `600 ${cell[1] * 1.04}px ${FONT}`;
+	ctx.textAlign = 'center';
+	ctx.textBaseline = 'middle';
+	for (let i = 0; i < cols * rows; i++) {
+		const x = ((i % cols) + 0.5) * cell[0];
+		ctx.fillText(text[i % text.length], x, (Math.floor(i / cols) + 0.54) * cell[1]);
+	}
+	return canvas;
+}
+
 export const SCREEN_SIZE = 720;
 
 /** The console's contents: window dots, then the lines typed so far. */

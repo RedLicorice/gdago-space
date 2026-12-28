@@ -47,4 +47,4 @@
 </Section>
 
 <Vision />
-<Footer />
+<Footer eye />

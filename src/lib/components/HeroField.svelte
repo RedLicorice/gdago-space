@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Mesh, Program, Renderer, Texture, Triangle } from 'ogl';
 	import { gsap, reducedMotion, whileVisible } from '#lib/motion.ts';
-	import { FORMS, fragment, POSES, vertex } from '#lib/gfx/heroShader.ts';
+	import { FORMS, fragment, POSES } from '#lib/gfx/heroShader.ts';
+	import { createStage, whenFontReady } from '#lib/gfx/stage.ts';
 	import { drawScreen, phraseStrip, SCREEN_SIZE } from '#lib/gfx/textures.ts';
 	import { copy } from '#lib/content/copy.ts';
 	import { heroForms } from '#lib/content/projects.ts';
@@ -20,30 +20,20 @@
 		setLanguage?.();
 	});
 
-	onMount(() => {
-		let dispose = () => {};
-		let gone = false;
-		// canvas text needs the font in memory first
-		document.fonts.load("500 44px 'Geist Mono Variable'").then(() => {
-			if (!gone) dispose = start();
-		});
-		return () => {
-			gone = true;
-			dispose();
-		};
-	});
+	onMount(() => whenFontReady(start));
 
 	function start(): () => void {
-		const renderer = new Renderer({
-			alpha: true,
-			premultipliedAlpha: true,
-			depth: false
+		// every pixel is ray-marched: cap how many there are
+		const stage = createStage(host, 1.6e6, () => {
+			const { clientWidth: w, clientHeight: h } = host;
+			uniforms.uDpr.value = stage.renderer.dpr;
+			uniforms.uSize.value = [w, h];
+			uniforms.uEdge.value = window.matchMedia('(min-width: 900px)').matches
+				? [Math.min(w * 0.2, 170), 0]
+				: [0, 72];
+			draw();
 		});
-		const gl = renderer.gl;
-		host.appendChild(gl.canvas);
-
-		const texture = (image: HTMLCanvasElement) =>
-			new Texture(gl, { image, generateMipmaps: false, minFilter: gl.LINEAR });
+		const { texture } = stage;
 		const phrase = texture(phraseStrip(copy.hero.rings[i18n.lang]));
 		const screen = document.createElement('canvas');
 		screen.width = screen.height = SCREEN_SIZE;
@@ -52,7 +42,7 @@
 
 		const uniforms = {
 			uSize: { value: [1, 1] },
-			uDpr: { value: renderer.dpr },
+			uDpr: { value: 1 },
 			uTime: { value: 0 },
 			uPointer: { value: [0, 0] },
 			uFrom: { value: FORMS.console },
@@ -66,11 +56,8 @@
 			uPhrase: { value: phrase },
 			uScreen: { value: screenTexture }
 		};
-		const mesh = new Mesh(gl, {
-			geometry: new Triangle(gl),
-			program: new Program(gl, { vertex, fragment, uniforms, depthTest: false })
-		});
-		const draw = () => renderer.render({ scene: mesh });
+		const mesh = stage.mesh(fragment, uniforms);
+		const draw = () => stage.renderer.render({ scene: mesh });
 
 		const still = reducedMotion();
 
@@ -156,21 +143,6 @@
 			else draw();
 		};
 
-		const resize = new ResizeObserver(() => {
-			const { clientWidth: w, clientHeight: h } = host;
-			if (!w || !h) return;
-			// every pixel is ray-marched: cap how many there are
-			renderer.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(1.6e6 / (w * h)));
-			uniforms.uDpr.value = renderer.dpr;
-			renderer.setSize(w, h);
-			uniforms.uSize.value = [w, h];
-			uniforms.uEdge.value = window.matchMedia('(min-width: 900px)').matches
-				? [Math.min(w * 0.2, 170), 0]
-				: [0, 72];
-			draw();
-		});
-		resize.observe(host);
-
 		const moveX = gsap.quickTo(uniforms.uPointer.value, '0', { duration: 0.9, ease: 'power3' });
 		const moveY = gsap.quickTo(uniforms.uPointer.value, '1', { duration: 0.9, ease: 'power3' });
 		const onMove = (e: PointerEvent) => {
@@ -201,12 +173,10 @@
 			stop();
 			scene?.kill();
 			gsap.killTweensOf([uniforms.uReveal, uniforms.uPointer.value]);
-			resize.disconnect();
 			window.removeEventListener('pointermove', onMove);
 			setLanguage = undefined;
 			next = undefined;
-			gl.getExtension('WEBGL_lose_context')?.loseContext();
-			gl.canvas.remove();
+			stage.dispose();
 		};
 	}
 </script>

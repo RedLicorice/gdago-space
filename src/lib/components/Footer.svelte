@@ -1,12 +1,17 @@
 <script lang="ts">
 	import T from './T.svelte';
+	import Eye from './Eye.svelte';
 	import ContactCard from './ContactCard.svelte';
 	import { copy } from '#lib/content/copy.ts';
+
+	/** `eye` asks the closing question at full screen instead of as a heading */
+	let { eye = false }: { eye?: boolean } = $props();
 </script>
 
-<footer class="on-ink" id="hello">
+{#if eye}<Eye />{/if}
+<footer class="on-ink" id="hello" class:eye>
 	<div class="wrap">
-		<h2><T v={copy.footer.title} /></h2>
+		{#if !eye}<h2><T v={copy.footer.title} /></h2>{/if}
 		<div class="contacts">
 			<ContactCard label={copy.footer.business} user="recruiting" domain="gdago.space" />
 			<ContactCard label={copy.footer.play} user="contact" domain="gdago.space" />
@@ -21,6 +26,11 @@
 <style>
 	footer {
 		padding-block: clamp(72px, 10vw, 144px) max(32px, env(safe-area-inset-bottom));
+	}
+	/* same ink as the rings above, so they run into each other */
+	.eye {
+		padding-top: 24px;
+		background: #141519;
 	}
 	.contacts {
 		display: grid;

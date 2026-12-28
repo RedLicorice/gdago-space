@@ -2,12 +2,13 @@
 	import { onMount } from 'svelte';
 	import T from './T.svelte';
 	import CommitChart from './CommitChart.svelte';
+	import StoryFigure from './StoryFigure.svelte';
 	import { copy } from '#lib/content/copy.ts';
 	import { gsap, reducedMotion } from '#lib/motion.ts';
 
 	/** each step's word is wider than the one before: the reach grows */
 	const WIDTHS = [55, 80, 108, 150];
-	let list: HTMLOListElement;
+	let list = $state<HTMLOListElement>()!;
 
 	onMount(() => {
 		if (reducedMotion()) return;
@@ -31,14 +32,19 @@
 <section id="path" class="on-ink">
 	<div class="wrap">
 		<h2><T v={copy.path.title} /></h2>
-		<ol bind:this={list}>
+		<div class="track">
+			<ol bind:this={list}>
 			{#each copy.path.steps as step, i (i)}
 				<li>
 					<h3 class="word" style:font-stretch="{WIDTHS[i]}%"><T v={step.word} /></h3>
 					<p><T v={step.text} /></p>
 				</li>
 			{/each}
-		</ol>
+			</ol>
+			<div class="figure">
+				{#if list}<StoryFigure steps={list} />{/if}
+			</div>
+		</div>
 		<CommitChart />
 	</div>
 </section>
@@ -48,36 +54,77 @@
 		margin-top: var(--space-section);
 		padding-block: clamp(72px, 10vw, 144px);
 	}
+	.track {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 0 clamp(24px, 4vw, 64px);
+		margin: clamp(24px, 4vw, 56px) 0 clamp(72px, 10vw, 136px);
+	}
 	ol {
 		list-style: none;
-		margin: clamp(40px, 6vw, 88px) 0 clamp(72px, 10vw, 136px);
+		margin: 0;
 		padding: 0;
 	}
 	li {
-		display: grid;
-		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-		align-items: center;
-		gap: 12px 48px;
-		padding-block: clamp(20px, 2.6vw, 36px);
-		border-top: 1px solid var(--line);
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 18px;
+		min-height: 74svh;
 	}
 	.word {
-		font-size: clamp(2rem, 5.3vw, 5rem);
+		font-size: clamp(2rem, 3.9vw, 3.7rem);
 		font-weight: 700;
 		line-height: 1;
 		letter-spacing: -0.035em;
 		white-space: nowrap;
 	}
 	li p {
-		max-width: 44ch;
+		max-width: 38ch;
+		font-size: 1.1rem;
 		color: var(--muted);
 	}
+	/* stays put while the steps go by */
+	.figure {
+		position: sticky;
+		top: var(--topbar);
+		height: calc(100svh - var(--topbar));
+	}
 	@media (max-width: 899px) {
-		li {
+		.track {
 			grid-template-columns: minmax(0, 1fr);
+		}
+		.figure {
+			order: -1;
+			z-index: 1;
+			height: 46svh;
+			margin-inline: calc(var(--gutter) * -1);
+			background: var(--panel);
+		}
+		.figure::after {
+			content: '';
+			position: absolute;
+			inset: 100% 0 auto;
+			height: 28px;
+			background: linear-gradient(var(--panel), transparent);
+		}
+		li {
+			justify-content: flex-start;
+			gap: 12px;
+			min-height: 46svh;
+			padding-top: 28px;
+		}
+		li:last-child {
+			min-height: 38svh;
 		}
 		.word {
 			font-size: clamp(1.7rem, 8.8vw, 4.4rem);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		li {
+			min-height: 0;
+			padding-block: 32px;
 		}
 	}
 </style>

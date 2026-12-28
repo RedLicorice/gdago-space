@@ -23,7 +23,7 @@
 
 <nav class="topbar" bind:this={nav}>
 	<div class="wrap inner">
-		<a class="logo" href="/" onclick={() => (open = false)}>gdago</a>
+		<a class="logo" href="/" onclick={() => (open = false)}><span>gdago</span></a>
 		<div class="links" class:open id="topbar-links">
 			{#each links as l (l.href)}
 				<a href={l.href} onclick={() => (open = false)}><T v={l.label} /></a>
@@ -77,6 +77,9 @@
 		gap: 8px;
 	}
 	.logo {
+		display: grid;
+		align-content: center;
+		height: 44px;
 		margin-right: auto;
 		font-family: var(--display);
 		font-weight: 760;
@@ -84,6 +87,17 @@
 		font-size: 1.3rem;
 		letter-spacing: -0.03em;
 		text-decoration: none;
+	}
+	/* an invisible full-width copy keeps the hover area still while the visible one narrows */
+	.logo::before {
+		content: 'gdago' / '';
+		visibility: hidden;
+	}
+	.logo::before,
+	.logo span {
+		grid-area: 1 / 1;
+	}
+	.logo span {
 		transition: font-stretch 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 	.links {
@@ -144,7 +158,7 @@
 		transform: translateY(-4px) rotate(-45deg);
 	}
 	@media (hover: hover) {
-		.logo:hover {
+		.logo:hover span {
 			font-stretch: 60%;
 		}
 		.links a:hover,
