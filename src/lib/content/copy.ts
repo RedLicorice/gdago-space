@@ -11,6 +11,7 @@ export const copy = {
 	burgerAria: bi('Open menu', 'Apri il menu'),
 	carouselPrevAria: bi('Scroll left', 'Scorri a sinistra'),
 	carouselNextAria: bi('Scroll right', 'Scorri a destra'),
+	themeToggleAria: bi('Switch between light and dark', 'Passa da chiaro a scuro e viceversa'),
 	/** shows the language you would switch TO */
 	langToggle: bi('IT', 'EN'),
 	langToggleAria: bi("Passa all'italiano", 'Switch to English'),

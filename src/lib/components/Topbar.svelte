@@ -2,6 +2,7 @@
 	import T from './T.svelte';
 	import { copy } from '#lib/content/copy.ts';
 	import { i18n, toggleLang } from '#lib/i18n.svelte.ts';
+	import { toggleTheme } from '#lib/theme.ts';
 
 	const links = [
 		{ href: '/#work', label: copy.nav.work },
@@ -28,6 +29,17 @@
 				<a href={l.href} onclick={() => (open = false)}><T v={l.label} /></a>
 			{/each}
 		</div>
+		<button
+			class="theme"
+			type="button"
+			aria-label={copy.themeToggleAria[i18n.lang]}
+			onclick={toggleTheme}
+		>
+			<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+				<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2" />
+				<path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor" />
+			</svg>
+		</button>
 		<button
 			class="lang"
 			type="button"
@@ -90,6 +102,18 @@
 		font: inherit;
 		cursor: pointer;
 	}
+	.theme {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		padding: 0;
+	}
+	.theme svg {
+		transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	:global([data-theme='dark']) .theme svg {
+		transform: rotate(180deg);
+	}
 	.lang {
 		min-width: 44px;
 		font-size: 0.95rem;
@@ -124,7 +148,8 @@
 			font-stretch: 60%;
 		}
 		.links a:hover,
-		.lang:hover {
+		.lang:hover,
+		.theme:hover {
 			color: var(--accent);
 		}
 	}

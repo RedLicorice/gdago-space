@@ -100,7 +100,7 @@
 <style>
 	.dither {
 		position: relative;
-		background: var(--ink);
+		background: var(--panel);
 	}
 	img {
 		display: block;
@@ -120,8 +120,8 @@
 		bottom: 8px;
 		padding: 2px 7px;
 		border-radius: 6px;
-		background: var(--ink);
-		color: var(--paper);
+		background: var(--panel);
+		color: var(--on-panel);
 		font-size: 0.72rem;
 	}
 	canvas {

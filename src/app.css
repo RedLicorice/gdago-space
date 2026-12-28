@@ -1,14 +1,21 @@
 :root {
-	--paper: #e8eaed;
-	--paper-2: #dcdfe4;
-	--ink: #141519;
-	--ink-2: #1f2127;
-	--muted: #555a64;
-	--muted-on-ink: #a3a8b3;
-	--line: #c3c8cf;
-	--line-on-ink: #353841;
-	--accent: #2436f0;
-	--accent-on-ink: #8e9aff;
+	/* follows the system; data-theme overrides it */
+	color-scheme: light dark;
+
+	--paper: light-dark(#e8eaed, #0b0b0d);
+	--paper-2: light-dark(#dcdfe4, #17181b);
+	--ink: light-dark(#141519, #e8eaed);
+	--muted: light-dark(#555a64, #a0a4ad);
+	--line: light-dark(#c3c8cf, #2c2e34);
+	--accent: light-dark(#2436f0, #ff4b4b);
+	--on-accent: light-dark(#ffffff, #0b0b0d);
+
+	/* panels stay dark in both themes */
+	--panel: light-dark(#141519, #17181b);
+	--on-panel: #e8eaed;
+	--panel-muted: #a3a8b3;
+	--panel-line: #353841;
+	--panel-accent: light-dark(#8e9aff, #ff5c5c);
 
 	--display: 'Anybody Variable', 'Arial Black', sans-serif;
 	--sans: 'Geist Variable', system-ui, sans-serif;
@@ -17,6 +24,12 @@
 	--topbar: 60px;
 	--gutter: clamp(20px, 5vw, 72px);
 	--space-section: clamp(88px, 13vw, 176px);
+}
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+:root[data-theme='dark'] {
+	color-scheme: dark;
 }
 * {
 	box-sizing: border-box;
@@ -81,11 +94,11 @@ h3 {
 	outline-offset: 3px;
 }
 .on-ink {
-	background: var(--ink);
-	color: var(--paper);
-	--muted: var(--muted-on-ink);
-	--line: var(--line-on-ink);
-	--accent: var(--accent-on-ink);
+	background: var(--panel);
+	color: var(--on-panel);
+	--muted: var(--panel-muted);
+	--line: var(--panel-line);
+	--accent: var(--panel-accent);
 }
 
 /* ---------- language-swap scramble ---------- */
@@ -94,6 +107,26 @@ h3 {
 }
 .i18n-scrambling .sc-a {
 	color: var(--accent);
+}
+
+/* ---------- theme swap: the new page grows in as a halftone ---------- */
+@property --dot {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+@keyframes halftone {
+	to {
+		--dot: 8px;
+	}
+}
+.theme-swap::view-transition-old(root) {
+	animation: none;
+}
+.theme-swap::view-transition-new(root) {
+	mask: radial-gradient(circle, #000 var(--dot), transparent 0) 0 0 / 10px 10px;
+	mix-blend-mode: normal;
+	animation: halftone 0.55s cubic-bezier(0.4, 0, 0.6, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

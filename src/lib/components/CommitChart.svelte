@@ -73,7 +73,7 @@
 		width: 100%;
 		min-height: 3px;
 		background:
-			conic-gradient(var(--ink) 25%, transparent 0 50%, var(--ink) 0 75%, transparent 0) 0 0 / 6px
+			conic-gradient(var(--panel) 25%, transparent 0 50%, var(--panel) 0 75%, transparent 0) 0 0 / 6px
 				6px,
 			var(--accent);
 	}

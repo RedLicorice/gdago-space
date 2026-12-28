@@ -20,6 +20,7 @@ npm run preview    # serve build/ locally: test this before pushing
 - `src/lib/gfx/`: the drawings. `heroShader.ts` (rings of text, chrome console, dithered edge), `ascii.ts` (one character scene per project), `bayer.ts` (dither matrix used on photos).
 - `src/lib/motion.ts`: GSAP setup, reduced-motion check, run-only-while-visible ticker.
 - `src/lib/i18n.svelte.ts`: language state. EN by default, IT if the browser asks, a saved choice wins.
+- `src/lib/theme.ts`: light and dark. Follows the system, a choice made with the toggle wins. Colours are `light-dark()` pairs in `app.css`.
 - `static/img/`: pictures, WebP, metadata stripped.
 
 ## Deploy

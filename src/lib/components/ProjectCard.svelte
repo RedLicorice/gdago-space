@@ -59,8 +59,8 @@
 		a:hover {
 			background: var(--ink);
 			color: var(--paper);
-			--muted: var(--muted-on-ink);
-			--accent: var(--accent-on-ink);
+			--muted: light-dark(#a3a8b3, #555a64);
+			--accent: light-dark(#8e9aff, #c1121f);
 		}
 	}
 </style>

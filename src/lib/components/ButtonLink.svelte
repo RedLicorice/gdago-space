@@ -30,7 +30,7 @@
 	.primary {
 		background: var(--accent);
 		border-color: var(--accent);
-		color: #fff;
+		color: var(--on-accent);
 	}
 	@media (hover: hover) {
 		a:hover {
