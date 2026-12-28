@@ -64,24 +64,27 @@
 				ctx.putImageData(frame, 0, 0);
 			};
 			paint();
-			observer = new IntersectionObserver(
-				([entry]) => {
-					if (!entry.isIntersecting) return;
-					observer?.disconnect();
-					tween = gsap.to(state, {
-						p: 1,
-						duration: 1.7,
-						delay: 0.35,
-						ease: 'power1.inOut',
-						onUpdate: paint
-					});
-				},
-				{ threshold: 0.35 }
-			);
+			// from the first visible edge: whatever is on screen is already uncovering
+			observer = new IntersectionObserver(([entry]) => {
+				if (!entry.isIntersecting) return;
+				observer?.disconnect();
+				tween = gsap.to(state, { p: 1, duration: 1.2, ease: 'sine.out', onUpdate: paint });
+			});
 			observer.observe(canvas);
 		};
+		// fetch ahead of the browser's own lazy loading, so the dither is ready when it scrolls in
+		const ahead = new IntersectionObserver(
+			([entry]) => {
+				if (!entry.isIntersecting) return;
+				ahead.disconnect();
+				img.loading = 'eager';
+			},
+			{ rootMargin: '150% 0px' }
+		);
+		ahead.observe(img);
 		img.decode().then(start, () => (canvas.style.display = 'none')); // a broken image shows its alt text
 		return () => {
+			ahead.disconnect();
 			observer?.disconnect();
 			tween?.kill();
 		};
