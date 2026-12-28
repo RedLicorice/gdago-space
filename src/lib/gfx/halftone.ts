@@ -40,10 +40,15 @@ export function halftoneWipe(colour: string, x: number, y: number, swap: () => v
 		}
 		ctx.fill();
 	};
-	return gsap
+	const timeline = gsap
 		.timeline({ onComplete: () => canvas.remove() })
 		.to(wave, { at: 1, duration: 0.45, ease: 'power1.in', onUpdate: draw, onUpdateParams: [true] })
-		.call(swap)
+		.call(() => {
+			swap();
+			// repainting the whole page takes a while: resume once it is on screen
+			timeline.pause();
+			requestAnimationFrame(() => requestAnimationFrame(() => timeline.play()));
+		})
 		.set(wave, { at: 0 })
 		.to(wave, {
 			at: 1,
@@ -52,4 +57,5 @@ export function halftoneWipe(colour: string, x: number, y: number, swap: () => v
 			onUpdate: draw,
 			onUpdateParams: [false]
 		});
+	return timeline;
 }

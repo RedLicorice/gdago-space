@@ -34,7 +34,7 @@ let wipe: gsap.core.Timeline | undefined;
 
 /** Flip the theme from `button`. Landing back on the system's own choice drops the override. */
 export function toggleTheme(button: HTMLElement) {
-	if (wipe?.isActive()) return;
+	if (wipe && wipe.progress() < 1) return;
 	const next: Theme =
 		(document.documentElement.dataset.theme ?? systemTheme()) === 'dark' ? 'light' : 'dark';
 	const override = next === systemTheme() ? null : next;

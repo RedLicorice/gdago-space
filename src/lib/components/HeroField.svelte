@@ -186,10 +186,14 @@
 			draw();
 		} else {
 			window.addEventListener('pointermove', onMove, { passive: true });
-			gsap.to(uniforms.uReveal, { value: 1, duration: 1.8, ease: 'power2.out' });
+			let opened = false;
 			stop = whileVisible(host, (time) => {
 				uniforms.uTime.value = time;
 				draw();
+				if (opened) return;
+				// the first frame compiles the shader: only then can the reveal play from zero
+				opened = true;
+				gsap.to(uniforms.uReveal, { value: 1, duration: 1.8, ease: 'power2.out' });
 			});
 		}
 

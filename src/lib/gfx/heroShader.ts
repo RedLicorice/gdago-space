@@ -179,10 +179,17 @@ float form(float id, vec3 p) {
 	if (id < 5.5) return blocks(p);
 	return house(p);
 }
-float map(vec3 p) {
-	float wob = 0.012 + 0.13 * uEnergy;
-	p += wob * vec3(sin(p.y * 2.6 + uTime * 0.9), cos(p.x * 2.3 + uTime * 0.7),
+// 1 while the metal is the console, 0 for any other form
+float consoleness() {
+	return smoothstep(0.7, 1.0, (uFrom < 0.5 ? 1.0 - uMix : 0.0) + (uTo < 0.5 ? uMix : 0.0));
+}
+vec3 warp(vec3 p) {
+	float wob = 0.012 + 0.023 * consoleness() + 0.13 * uEnergy;
+	return p + wob * vec3(sin(p.y * 2.6 + uTime * 0.9), cos(p.x * 2.3 + uTime * 0.7),
 		sin(p.x * 2.1 + p.y * 1.7 + uTime * 0.8));
+}
+float map(vec3 p) {
+	p = warp(p);
 	float d = form(uFrom, p);
 	if (uMix > 0.0) {
 		// between two forms the metal gathers into a drop
@@ -253,18 +260,28 @@ void main() {
 				+ 0.16 * sin(s.y * 1.8 - s.x * 0.7 - uTime * 0.17);
 			float g = 0.5 + 0.34 * r.y + 0.1 * sin(r.x * 2.6 + 0.6) + flow;
 			float split = 0.018 + 0.05 * rim + 0.02 * uEnergy;
+
+			// the console's flat face would mirror a single tone: give it liquid of its own
+			float face = consoleness();
+			vec2 c = warp(s).xy;
+			vec2 b = abs(c) - 0.76;
+			float inset = 0.24 - length(max(b, 0.0)) - min(max(b.x, b.y), 0.0);
+			float bevel = 1.0 - clamp(inset / 0.55, 0.0, 1.0);
+			float pool = 0.34 * sin(c.x * 1.25 + c.y * 0.9 + uTime * 0.22 + uPointer.x * 0.9)
+				+ 0.26 * sin(c.y * 1.8 - c.x * 0.7 - uTime * 0.17 + uPointer.y * 0.9)
+				+ 0.14 * (noise(c * 1.4 + uTime * 0.12) - 0.5);
+			g = mix(g, 0.42 + pool + (1.0 - sqrt(max(1.0 - bevel * bevel, 0.0))) * 0.42, face);
+			split = mix(split, 0.022 + 0.05 * bevel + 0.03 * uEnergy, face);
+
 			vec3 metal = vec3(chrome(g + split), chrome(g), chrome(g - split));
 			metal *= mix(vec3(1.0), vec3(0.93, 0.96, 1.05), 0.7);
 
-			float screen = (uFrom < 0.5 ? 1.0 - uMix : 0.0) + (uTo < 0.5 ? uMix : 0.0);
-			vec2 suv = s.xy / 1.62 + 0.5;
+			// text is etched in whichever tone the metal under it is not
+			vec2 suv = c / 1.62 + 0.5;
 			float inScreen = step(0.0, suv.x) * step(suv.x, 1.0) * step(0.0, suv.y) * step(suv.y, 1.0);
-			float on = step(0.5, n.z) * smoothstep(0.7, 1.0, screen);
-			// smoked glass, so the text reads whatever the metal reflects
-			vec2 g2 = abs(s.xy) - vec2(0.88) + 0.12;
-			float pane = length(max(g2, 0.0)) + min(max(g2.x, g2.y), 0.0) - 0.12;
-			metal = mix(metal, INK * 0.6 + metal * 0.13, on * smoothstep(0.012, 0.0, pane));
-			metal = mix(metal, PAPER, on * inScreen * texture2D(uScreen, suv).r);
+			float type = texture2D(uScreen, suv).r * inScreen * step(0.5, n.z) * face;
+			float lum = dot(metal, vec3(0.3, 0.6, 0.1));
+			metal = mix(metal, vec3(1.0 - smoothstep(0.42, 0.52, lum)), type);
 			col = mix(col, metal, cover);
 		}
 	}

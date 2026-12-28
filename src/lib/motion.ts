@@ -4,6 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 // the iOS address bar resizes the viewport while scrolling: don't re-measure for that
 ScrollTrigger.config({ ignoreMobileResize: true });
+// after a stall (shader compile, image decode) carry on from the last frame shown, don't skip ahead
+gsap.ticker.lagSmoothing(100, 33);
 
 export { gsap, ScrollTrigger };
 

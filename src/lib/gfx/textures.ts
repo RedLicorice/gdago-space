@@ -35,12 +35,12 @@ export function drawScreen(canvas: HTMLCanvasElement, lines: string[], caret: bo
 		ctx.arc(24 + i * 38, 30, 11, 0, Math.PI * 2);
 		ctx.fill();
 	}
-	ctx.font = `500 50px ${FONT}`;
+	ctx.font = `500 42px ${FONT}`;
 	ctx.textBaseline = 'top';
-	lines.forEach((line, i) => ctx.fillText(line, 12, 96 + i * 76));
+	lines.forEach((line, i) => ctx.fillText(line, 12, 92 + i * 64));
 	if (caret) {
 		const last = lines.length - 1;
 		const x = 16 + ctx.measureText(lines[last] ?? '').width;
-		ctx.fillRect(x, 96 + Math.max(last, 0) * 76, 26, 50);
+		ctx.fillRect(x, 92 + Math.max(last, 0) * 64, 22, 44);
 	}
 }

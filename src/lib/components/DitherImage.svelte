@@ -28,7 +28,10 @@
 	onMount(() => {
 		if (reducedMotion()) return;
 		const ctx = canvas.getContext('2d', { willReadFrequently: true });
-		if (!ctx) return;
+		if (!ctx) {
+			canvas.style.display = 'none';
+			return;
+		}
 		let tween: gsap.core.Tween | undefined;
 		let observer: IntersectionObserver | undefined;
 
@@ -47,6 +50,7 @@
 				const lit = Math.pow(lum, 0.8) > BAYER8[(y & 7) * 8 + ((i % cols) & 7)];
 				px.set(lit ? PAPER : INK, i * 4);
 			}
+			canvas.style.background = 'none';
 			const state = { p: 0 };
 			const paint = () => {
 				for (let y = 0; y < rows; y++) {
@@ -76,7 +80,7 @@
 			);
 			observer.observe(canvas);
 		};
-		img.decode().then(start, () => {}); // a broken image keeps its alt text
+		img.decode().then(start, () => (canvas.style.display = 'none')); // a broken image shows its alt text
 		return () => {
 			observer?.disconnect();
 			tween?.kill();
@@ -131,5 +135,12 @@
 		height: 100%;
 		image-rendering: pixelated;
 		pointer-events: none;
+		/* covers the photograph until its dither is ready to play from the start */
+		background: var(--panel);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		canvas {
+			display: none;
+		}
 	}
 </style>
