@@ -19,10 +19,9 @@
 					});
 				}
 			} catch (e) {}
-			// the home page opens on the mark, which melts into the title: see Pour.svelte
+			// the home page opens on the mark, which comes apart into the title: see Pour.svelte
 			if (
 				location.pathname === '/' &&
-				!location.hash &&
 				!matchMedia('(prefers-reduced-motion: reduce)').matches
 			)
 				document.documentElement.classList.add('pour');
