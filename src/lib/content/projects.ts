@@ -52,6 +52,17 @@ export const builds: Project[] = [
 		status: status.source
 	},
 	{
+		slug: 'sideloop',
+		name: 'Sideloop',
+		href: 'https://github.com/RedLicorice/sideloop',
+		tags: ['self-hosted', 'iOS', 'rootless Podman', 'python'],
+		desc: bi(
+			'How my own apps get onto my own iPhone. The online signing services want your trust and pay you back in ads, so this one runs at home: it signs the app, installs it, and signs it again before it expires. My version of Filippo Finke’s project, running in a rootless container.',
+			'Come le mie app arrivano sul mio iPhone. I servizi di firma online chiedono fiducia e ripagano in pubblicità, così questo gira a casa: firma l’app, la installa e la rifirma prima della scadenza. È la mia versione del progetto di Filippo Finke, dentro un container rootless.'
+		),
+		status: status.source
+	},
+	{
 		slug: 'loghub',
 		name: 'logHUB',
 		tags: ['go', 'sse', 'svelte', 'mcp endpoint'],

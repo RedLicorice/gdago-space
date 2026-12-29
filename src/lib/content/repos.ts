@@ -80,8 +80,26 @@ const goGitIt: Repo = {
 	)
 };
 
+const sideloop: Repo = {
+	name: 'Sideloop',
+	href: github('sideloop'),
+	licence: 'MIT',
+	text: bi(
+		'Signs and installs your apps on your iPhone, from your own machine. A modified version of Filippo Finke’s project.',
+		'Firma e installa le tue app sul tuo iPhone, dalla tua macchina. Una versione modificata del progetto di Filippo Finke.'
+	)
+};
+
 /** Home page, "Open source" */
-export const openSource: Repo[] = [surya, libfprint, harness, thingOs, thingCompanion, goGitIt];
+export const openSource: Repo[] = [
+	surya,
+	libfprint,
+	harness,
+	thingOs,
+	thingCompanion,
+	goGitIt,
+	sideloop
+];
 
 export const minervaRepos: Repo[] = [surya, libfprint, harness];
 export const thingRepos: Repo[] = [thingOs, thingDevices, thingApps, thingCompanion];
