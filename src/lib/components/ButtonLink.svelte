@@ -63,14 +63,6 @@
 		opacity: 0;
 		transition: opacity 0.3s ease;
 	}
-	/* the opening reads these colours, while the button itself is hidden */
-	:global(html.pour) .forged {
-		background: var(--ember);
-		color: var(--on-accent);
-	}
-	:global(html.pour) .forged::before {
-		background: color-mix(in srgb, var(--ember), light-dark(#000, #fff) 26%);
-	}
 	@media (hover: hover) {
 		/* not while the opening plays: it reads the colours of the button at rest */
 		:global(html:not(.pour)) a:hover {

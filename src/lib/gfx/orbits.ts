@@ -9,8 +9,8 @@ import { pushed, thinAt, thinning, type Panel } from './panel.ts';
 // text turns into the piece of text it covers; one of a ring is already the letter heroShader.ts
 // draws there from then on. The chevron stays, and becomes the metal.
 //
-// The two drawings hold what to paint, not colours: red says how red, green how muted, blue whether
-// it is a layer of the red steel. Red and green together are the words on it.
+// The two drawings hold what to paint, not colours: red says how red, green how muted. Red and green
+// together are the button, its outline and its words.
 
 type Point = [number, number];
 export interface Drawing {
@@ -131,7 +131,6 @@ uniform float uPhraseLen;
 uniform vec3 uSteel;
 uniform vec3 uMuted;
 uniform vec3 uRed;
-uniform vec3 uLayer;
 uniform vec3 uLabel;
 varying vec2 vUv;
 varying vec2 vBefore;
@@ -145,7 +144,7 @@ vec4 look(sampler2D drawing, vec4 box, vec2 p) {
 	vec2 on = step(0.0, uv) * step(uv, vec2(1.0));
 	vec4 c = texture2D(drawing, vec2(uv.x, 1.0 - uv.y)) * on.x * on.y;
 	vec3 what = c.rgb / max(c.a, 1e-4);
-	vec3 color = mix(mix(uSteel, uMuted, what.g), mix(mix(uRed, uLayer, what.b), uLabel, what.g), what.r);
+	vec3 color = mix(mix(uSteel, uMuted, what.g), mix(uRed, uLabel, what.g), what.r);
 	return vec4(color, 1.0) * c.a;
 }
 void main() {

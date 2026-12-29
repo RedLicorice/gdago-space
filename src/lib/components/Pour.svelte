@@ -61,22 +61,21 @@
 		Promise.all([
 			field,
 			pathsOf('/img/mark-etched.svg'),
-			pathsOf('/img/bar-etched.svg'),
 			document.fonts.load(`${size} 'Gdamasco Etched'`),
 			document.fonts.load(`${size} 'Gdamasco'`)
 		])
-			.then(([, etched, layers]) => {
+			.then(([, etched]) => {
 				// too late, or scrolled away: the text is what matters
 				if (gone) return;
 				if (getComputedStyle(title()).opacity !== '0' || window.scrollY > host.clientHeight / 2) end();
-				else dispose = pour(etched, layers, end);
+				else dispose = pour(etched, end);
 			})
 			// no files or no WebGL
 			.catch(end);
 		return end;
 	});
 
-	function pour(etched: Path2D[], layers: Path2D[], end: () => void): () => void {
+	function pour(etched: Path2D[], end: () => void): () => void {
 		const sky = host.getBoundingClientRect();
 		const box = area().getBoundingClientRect();
 		const at = mark.getBoundingClientRect();
@@ -108,22 +107,14 @@
 			traceText(ctx, title(), box);
 			ctx.fillStyle = '#0f0';
 			for (const node of rest()) traceText(ctx, node, box);
-			ctx.save();
-			ctx.translate(bar.left - box.left, bar.top - box.top);
-			ctx.beginPath();
-			ctx.roundRect(0, 0, bar.width, bar.height, bar.height / 2);
-			ctx.fillStyle = '#f00';
-			ctx.fill();
-			ctx.clip();
-			// as `mask: center / cover` lays out the 640 x 170 file
-			const cover = Math.max(bar.width / 640, bar.height / 170);
-			ctx.translate((bar.width - 640 * cover) / 2, (bar.height - 170 * cover) / 2);
-			ctx.scale(cover, cover);
-			ctx.fillStyle = '#f0f';
-			for (const path of layers) ctx.fill(path, 'evenodd');
-			ctx.restore();
-			ctx.fillStyle = '#ff0';
+			ctx.fillStyle = ctx.strokeStyle = '#ff0';
 			traceText(ctx, button(), box);
+			const line = parseFloat(getComputedStyle(button()).borderTopWidth);
+			const [w, h] = [bar.width - line, bar.height - line];
+			ctx.lineWidth = line;
+			ctx.beginPath();
+			ctx.roundRect(bar.left - box.left + line / 2, bar.top - box.top + line / 2, w, h, h / 2);
+			ctx.stroke();
 		});
 
 		const stage = createStage(host, 2.4e6, () => {
@@ -170,9 +161,8 @@
 				uSeats: seats,
 				uSteel: { value: rgb(getComputedStyle(title()).color) },
 				uMuted: { value: rgb(getComputedStyle(rest()[0]).color) },
-				uRed: { value: rgb(getComputedStyle(button()).backgroundColor) },
-				uLabel: { value: rgb(getComputedStyle(button()).color) },
-				uLayer: { value: rgb(getComputedStyle(button(), '::before').backgroundColor) }
+				uRed: { value: rgb(getComputedStyle(mark.querySelector('.caret')!).color) },
+				uLabel: { value: rgb(getComputedStyle(button()).color) }
 			},
 			picture,
 			{
@@ -253,6 +243,7 @@
 		inset: 0;
 	}
 	.caret {
+		color: var(--ember); /* for the script: the letters it becomes start in this red */
 		animation: blink 0.8s steps(2, jump-none) infinite;
 	}
 	@media (max-width: 899px) {
