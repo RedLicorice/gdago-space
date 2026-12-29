@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import T from './T.svelte';
-	import CommitChart from './CommitChart.svelte';
 	import StoryFigure from './StoryFigure.svelte';
 	import { copy } from '#lib/content/copy.ts';
 	import { gsap, reducedMotion } from '#lib/motion.ts';
@@ -34,18 +33,17 @@
 		<h2><T v={copy.path.title} /></h2>
 		<div class="track">
 			<ol bind:this={list}>
-			{#each copy.path.steps as step, i (i)}
-				<li>
-					<h3 class="word" style:font-stretch="{WIDTHS[i]}%"><T v={step.word} /></h3>
-					<p><T v={step.text} /></p>
-				</li>
-			{/each}
+				{#each copy.path.steps as step, i (i)}
+					<li>
+						<h3 class="word" style:font-stretch="{WIDTHS[i]}%"><T v={step.word} /></h3>
+						<p><T v={step.text} /></p>
+					</li>
+				{/each}
 			</ol>
 			<div class="figure">
 				{#if list}<StoryFigure steps={list} />{/if}
 			</div>
 		</div>
-		<CommitChart />
 	</div>
 </section>
 
@@ -58,7 +56,7 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		gap: 0 clamp(24px, 4vw, 64px);
-		margin: clamp(24px, 4vw, 56px) 0 clamp(72px, 10vw, 136px);
+		margin-top: clamp(24px, 4vw, 56px);
 	}
 	ol {
 		list-style: none;
@@ -114,8 +112,9 @@
 			min-height: 46svh;
 			padding-top: 28px;
 		}
+		/* ends with its text, so no empty panel is left under the figure */
 		li:last-child {
-			min-height: 38svh;
+			min-height: 0;
 		}
 		.word {
 			font-size: clamp(1.7rem, 8.8vw, 4.4rem);

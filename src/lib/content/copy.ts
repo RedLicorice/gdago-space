@@ -69,12 +69,7 @@ export const copy = {
 					'Poi sono arrivati gli agenti AI, e ho imparato a guidarli come un team: obiettivi chiari, regole scritte, prove prima di ogni rilascio.'
 				)
 			}
-		],
-		chartTitle: bi('My commits per month, 2026', 'I miei commit al mese, 2026'),
-		chartNote: bi(
-			'14,603 commits across my repositories up to 28 December; 70% co-signed by an AI agent. Volume isn’t quality: tests, reviews and release gates are there for that.',
-			'14.603 commit nei miei repository fino al 28 dicembre; il 70% co-firmato da un agente AI. Il volume non è qualità: per quella ci sono test, revisioni e controlli di rilascio.'
-		)
+		]
 	},
 	work: {
 		title: bi('Selected work', 'Lavori scelti'),
@@ -130,18 +125,3 @@ export const copy = {
 		signature: same('Giuseppe D’Agostino')
 	}
 };
-
-/** Commits per month in 2026, counted from the local repositories on 28 December. */
-export const commits: { month: string; count: number }[] = [
-	{ month: '02', count: 7 },
-	{ month: '03', count: 50 },
-	{ month: '04', count: 170 },
-	{ month: '05', count: 341 },
-	{ month: '06', count: 591 },
-	{ month: '07', count: 1185 },
-	{ month: '08', count: 676 },
-	{ month: '09', count: 3463 },
-	{ month: '10', count: 3005 },
-	{ month: '11', count: 3602 },
-	{ month: '12', count: 1513 }
-];
