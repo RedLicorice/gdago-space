@@ -3,13 +3,15 @@ import { common, owl, sdf } from './glsl.ts';
 // The story figure is drawn twice: first one pixel per character cell, giving how bright that
 // character is, then the characters themselves at full size.
 
-/** How bright each cell is. uStage: 0 a phone, 1 modified, 2 the owl, 3 many owls. */
+/** How bright each cell is. Forms: 0 a phone, 1 modified, 2 the owl, 3 many owls. */
 export const shapeFragment = /* glsl */ `
 precision highp float;
 uniform vec2 uGrid;     // cells
 uniform vec2 uCell;     // css px
 uniform float uTime;
-uniform float uStage;   // 0..3
+uniform float uFrom;    // form
+uniform float uTo;      // form
+uniform float uMix;     // 0 uFrom, 1 uTo
 uniform float uApart;   // 0 assembled, 1 taken apart
 
 ${common}
@@ -65,12 +67,13 @@ float form(float id, vec3 p) {
 	if (id < 2.5) return owl(p);
 	return team(p);
 }
+// 1 when the figure is this form, 0 when it is another
+float is(float id) { return mix(step(abs(uFrom - id), 0.5), step(abs(uTo - id), 0.5), uMix); }
 float map(vec3 p) {
-	float from = floor(uStage), k = fract(uStage);
-	float d = form(from, p);
-	if (k > 0.0) {
-		d = mix(d, form(from + 1.0, p), k);
-		d = mix(d, length(p) - 0.85, 2.4 * k * (1.0 - k));
+	float d = form(uFrom, p);
+	if (uMix > 0.0) {
+		d = mix(d, form(uTo, p), uMix);
+		d = mix(d, length(p) - 0.85, 2.4 * uMix * (1.0 - uMix));
 	}
 	return d;
 }
@@ -78,8 +81,7 @@ void main() {
 	vec2 size = uGrid * uCell;
 	vec2 q = (gl_FragCoord.xy - 0.5 * uGrid) * uCell / (0.5 * min(size.x, size.y)) * 1.42;
 	// taken apart, the phone is seen from the side; the team faces you
-	float aside = 1.0 - smoothstep(0.0, 1.0, uStage);
-	float facing = smoothstep(2.0, 3.0, uStage);
+	float aside = is(0.0), facing = is(3.0);
 	mat2 yaw = rot(mix(-0.35 + 0.5 * sin(uTime * 0.45), -0.95 + 0.16 * sin(uTime * 0.5), aside) * (1.0 - 0.6 * facing));
 	mat2 pitch = rot(0.12 + 0.2 * aside);
 	vec3 ro = vec3(0.0, 0.0, 6.0), rd = normalize(vec3(q, 0.0) - ro);
@@ -106,9 +108,9 @@ void main() {
 		up.yz = up.yz * pitch; up.xz = up.xz * yaw;
 		float open = clamp(map(s + up * 0.16) / 0.16, 0.0, 1.0) * clamp(0.3 + map(s + up * 0.4) / 0.4, 0.0, 1.0);
 		v = (0.1 + 1.05 * pow(light, 1.6)) * mix(0.25, 1.0, open) + 0.45 * rim * open;
-		float near = 1.0 - smoothstep(0.0, 0.25, abs(uStage - 2.0));
+		float near = smoothstep(0.75, 1.0, is(2.0));
 		if (near > 0.0) v = mix(v, eyes(s, v), near);
-		near = smoothstep(2.75, 3.0, uStage);
+		near = smoothstep(0.75, 1.0, facing);
 		if (near > 0.0) v = mix(v, eyes(member(s), v), near);
 	}
 	gl_FragColor = vec4(vec3(min(v, 1.0)), 1.0);

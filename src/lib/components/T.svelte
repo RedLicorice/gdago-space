@@ -4,8 +4,11 @@
 	import { scramble } from '#lib/scramble.ts';
 	import type { Bi } from '#lib/content/types.ts';
 
-	/** Translatable inline text. Renders the current language; scrambles on a user-triggered swap. */
-	let { v }: { v: Bi } = $props();
+	/**
+	 * Translatable inline text. Renders the current language; scrambles on a user-triggered swap, and
+	 * with `live` whenever the text changes.
+	 */
+	let { v, live = false }: { v: Bi; live?: boolean } = $props();
 
 	let frame = $state<string | null>(null);
 	const text = $derived(v[i18n.lang]);
@@ -15,7 +18,7 @@
 		const to = text;
 		const from = prev;
 		prev = to;
-		if (from === null || from === to || !untrack(() => i18n.animating)) return;
+		if (from === null || from === to || !untrack(() => live || i18n.animating)) return;
 		const cancel = scramble(
 			from,
 			to,

@@ -10,25 +10,31 @@
 
 	/** The story told by its own words: they gather into a figure that changes at every step. */
 	let {
-		steps
+		step,
+		playing
 	}: {
-		/** the list whose scrolling drives the figure */
-		steps: HTMLElement;
+		/** which of the story's steps to show */
+		step: number;
+		/** the words gather the first time this is true */
+		playing: boolean;
 	} = $props();
 
 	let host: HTMLDivElement;
-	let retype: (() => void) | undefined;
+	let retype = $state.raw<() => void>();
+	let show = $state.raw<(step: number) => void>();
 
 	$effect(() => {
 		void i18n.lang;
 		retype?.();
+	});
+	$effect(() => {
+		if (playing) show?.(step);
 	});
 
 	onMount(() => whenFontReady(start));
 
 	function start(): () => void {
 		const still = reducedMotion();
-		const count = copy.path.steps.length;
 		const time = { value: 0 };
 		const grid = { value: [1, 1] };
 		const cell = { value: [1, 1] };
@@ -57,15 +63,17 @@
 			uGrid: grid,
 			uCell: cell,
 			uTime: time,
-			uStage: { value: still ? 2 : 0 },
-			uApart: { value: 0 }
+			uFrom: { value: 0 },
+			uTo: { value: 0 },
+			uMix: { value: 0 },
+			uApart: { value: still ? 1 : 0 }
 		};
 		const letters = {
 			uGrid: grid,
 			uCell: cell,
 			uDpr: { value: 1 },
 			uTime: time,
-			uSettle: { value: 1 },
+			uSettle: { value: still ? 1 : 0 },
 			uShape: { value: target.texture },
 			uStory: { value: story },
 			uNoise: { value: noise }
@@ -97,42 +105,39 @@
 			draw();
 		};
 
-		if (still) return finish;
-
-		// `at` counts steps: each form holds while its step is read, and changes between two
-		const progress = { at: 0 };
-		const smooth = (a: number, b: number, x: number) => {
-			const k = gsap.utils.clamp(0, 1, (x - a) / (b - a));
-			return k * k * (3 - 2 * k);
+		let scene: gsap.core.Timeline | undefined;
+		show = (to) => {
+			const { uFrom, uTo, uMix, uApart } = shape;
+			// caught halfway: go on from the form it is closer to, the letters are scrambled anyway
+			uFrom.value = uMix.value > 0.5 ? uTo.value : uFrom.value;
+			uTo.value = to;
+			uMix.value = 0;
+			if (still) {
+				uFrom.value = to;
+				return draw();
+			}
+			scene?.kill();
+			scene = gsap.timeline();
+			if (uFrom.value !== to)
+				scene
+					.to(letters.uSettle, { value: 0.1, duration: 0.35, ease: 'sine.in' })
+					.to(uMix, { value: 1, duration: 1, ease: 'sine.inOut' }, 0.1);
+			scene.to(letters.uSettle, { value: 1, duration: 0.8, ease: 'sine.out' }, '>-0.3');
+			// the phone comes in whole, then in pieces
+			if (to === 0) scene.fromTo(uApart, { value: 0 }, { value: 1, duration: 1.6, ease: 'power2.inOut' }, '>-0.2');
 		};
-		const tween = gsap.to(progress, {
-			at: count,
-			ease: 'none',
-			scrollTrigger: { trigger: steps, start: 'top 72%', end: 'bottom 72%', scrub: 0.5 }
-		});
-		const stop = whileVisible(host, (now) => {
-			const between = gsap.utils.clamp(0, count - 1, progress.at - 0.5);
-			const change = between % 1;
-			time.value = now;
-			shape.uStage.value = Math.floor(between) + smooth(0.28, 0.72, change);
-			shape.uApart.value = smooth(0.1, 0.65, progress.at);
-			// letters scramble as the figure changes, and once as it first gathers
-			letters.uSettle.value = Math.min(
-				1 - 0.9 * smooth(0.12, 0.4, change) * (1 - smooth(0.6, 0.88, change)),
-				smooth(-0.1, 0.3, progress.at)
-			);
-			draw();
-		});
+		const stop = still
+			? () => {}
+			: whileVisible(host, (now) => {
+					time.value = now;
+					draw();
+				});
 
-		function finish() {
-			retype = undefined;
-			stage.dispose();
-		}
 		return () => {
 			stop();
-			tween.scrollTrigger?.kill();
-			tween.kill();
-			finish();
+			scene?.kill();
+			retype = show = undefined;
+			stage.dispose();
 		};
 	}
 </script>
