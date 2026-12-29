@@ -47,12 +47,15 @@
 		Promise.all([
 			document.fonts.load(`${size} 'Gdamasco Etched'`),
 			document.fonts.load(`${size} 'Gdamasco'`)
-		]).then(() => {
-			// too late, or scrolled away: the text is what matters
-			if (gone) return;
-			if (getComputedStyle(title()).opacity !== '0' || window.scrollY > host.clientHeight) end();
-			else dispose = pour(end);
-		}, end);
+		])
+			.then(() => {
+				// too late, or scrolled away: the text is what matters
+				if (gone) return;
+				if (getComputedStyle(title()).opacity !== '0' || window.scrollY > host.clientHeight) end();
+				else dispose = pour(end);
+			})
+			// no font or no WebGL
+			.catch(end);
 		return end;
 	});
 
@@ -245,6 +248,15 @@
 		width: min(76%, 520px, 66svh);
 		height: auto;
 		animation: appear 0.5s ease-out;
+	}
+	/* under the console: whole above the fold, browser bars included */
+	@media (max-width: 899px) {
+		.pouring {
+			place-items: start center;
+		}
+		svg {
+			width: min(76%, 520px, 42svh);
+		}
 	}
 	@keyframes appear {
 		from {

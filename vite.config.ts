@@ -14,8 +14,7 @@ export default defineConfig({
 				adapter: adapter({ fallback: '404.html' })
 			},
 			{
-				registerType: 'autoUpdate',
-				// absolute, so the worker registers from /sw.js on every route (kit's default base is relative)
+				strategies: 'buildSW',
 				base: '/',
 				kit: { trailingSlash: 'always' },
 				manifest: {
@@ -41,7 +40,8 @@ export default defineConfig({
 						}
 					]
 				},
-				generateSW: {
+				buildSW: {
+					swSrc: 'src/pwa/sw.ts',
 					globPatterns: [
 						'client/*.{ico,svg,webmanifest}',
 						'client/{pwa,maskable,apple}*.png',
@@ -50,16 +50,6 @@ export default defineConfig({
 						'client/_app/**/*-latin-w*-normal*.woff2',
 						'client/_app/**/Gdamasco*.woff2',
 						'prerendered/**/*.html'
-					],
-					runtimeCaching: [
-						{
-							urlPattern: /\/img\/[\w-]+\.webp$|\.woff2$/,
-							handler: 'CacheFirst',
-							options: {
-								cacheName: 'media',
-								expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 30 }
-							}
-						}
 					]
 				}
 			}

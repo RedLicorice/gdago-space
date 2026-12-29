@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { dev } from '$app/env';
 	import { afterNavigate } from '$app/navigation';
 	import '@fontsource-variable/anybody/wdth.css';
 	import '@fontsource-variable/geist/wght.css';
@@ -15,8 +16,8 @@
 
 	onMount(() => {
 		initLang();
-		// registers the service worker (production build only); the page reloads itself on update
-		import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }));
+		// offline copy of the site, see src/pwa/sw.ts
+		if (!dev) navigator.serviceWorker?.register('/sw.js');
 	});
 
 	let page: HTMLDivElement;
