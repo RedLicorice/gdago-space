@@ -25,7 +25,8 @@
 	--ink: light-dark(#141519, #e8eaed);
 	--muted: light-dark(#555a64, #a0a4ad);
 	--line: light-dark(#c3c8cf, #2c2e34);
-	--accent: light-dark(#2436f0, #ff4b4b);
+	/* the red of the mark, on light a touch darker so that small text stays readable */
+	--accent: light-dark(#cb2420, #ff4b4b);
 	--on-accent: light-dark(#ffffff, #0b0b0d);
 	/* the red of the mark: its caret, and the button it becomes */
 	--ember: light-dark(#d92a26, #ff4b4b);
@@ -35,7 +36,7 @@
 	--on-panel: #e8eaed;
 	--panel-muted: #a3a8b3;
 	--panel-line: #353841;
-	--panel-accent: light-dark(#8e9aff, #ff5c5c);
+	--panel-accent: #ff4b4b;
 
 	--display: 'Gdamasco', 'Arial Black', sans-serif;
 	--etched: 'Gdamasco Etched', var(--display);

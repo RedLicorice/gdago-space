@@ -60,7 +60,7 @@
 			background: var(--ink);
 			color: var(--paper);
 			--muted: light-dark(#a3a8b3, #555a64);
-			--accent: light-dark(#8e9aff, #c1121f);
+			--accent: light-dark(#ff4b4b, #c1121f);
 		}
 	}
 </style>

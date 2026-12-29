@@ -115,12 +115,6 @@
 	onpointerenter={(e) => (held = e.pointerType === 'mouse')}
 	onpointerleave={() => (held = false)}
 >
-	<div class="number" aria-hidden="true" style:--at={at}>
-		<div>
-			{#each cases as study, i (study.slug)}<span>{String(i + 1).padStart(2, '0')}</span>{/each}
-		</div>
-	</div>
-
 	<div class="story">
 		<!-- every project: keeps the room the longest one needs, and is there without scripts -->
 		<ol>
@@ -161,9 +155,7 @@
 						open={(front && open) || i === falling}
 					/>
 				{:else}
-					<div class="drawing on-ink" class:open={(front && open) || i === falling}>
-						<Ascii scene={study.scene} />
-					</div>
+					<div class="drawing on-ink"><Ascii scene={study.scene} /></div>
 				{/if}
 				<!-- the same link as the button beside it -->
 				<a
@@ -188,7 +180,6 @@
 			full={() => show(step(1))}
 		>
 			{#snippet label(i)}
-				<span class="index">{String(i + 1).padStart(2, '0')}</span>
 				<span class="name">{cases[i].name}</span>
 			{/snippet}
 		</Steps>
@@ -200,32 +191,14 @@
 		--peek: clamp(14px, 1.8vw, 24px); /* how much of each card behind sticks out */
 		display: grid;
 		grid-template:
-			'number stack' auto
 			'story stack' 1fr
 			'picker picker' auto / minmax(0, 5fr) minmax(0, 7fr);
 		gap: clamp(16px, 2vw, 28px) clamp(28px, 4vw, 64px);
 	}
 
-	/* the digits roll, as on a counter */
-	.number {
-		grid-area: number;
-		height: 1em;
-		overflow: hidden;
-		font: 400 clamp(3.4rem, 7.4vw, 6.6rem) / 1 var(--etched);
-		font-variation-settings: 'ETCH' 100;
-		color: var(--accent);
-	}
-	.number div {
-		transform: translateY(calc(var(--at) * -1em));
-		transition: transform 0.8s cubic-bezier(0.3, 0, 0.1, 1);
-	}
-	.number span {
-		display: block;
-		height: 1em;
-	}
-
 	.story {
 		grid-area: story;
+		align-self: center;
 		display: grid;
 		/* scrambled words may be wider than their column for a moment */
 		overflow-x: clip;
@@ -254,7 +227,7 @@
 		gap: 14px;
 	}
 	h3 {
-		font-size: clamp(1.75rem, 3vw, 2.7rem);
+		font-size: clamp(1.75rem, 3.4vw, 3rem);
 		line-height: 1.05;
 	}
 	.headline {
@@ -358,20 +331,12 @@
 		-webkit-user-drag: none;
 		-webkit-touch-callout: none;
 	}
-	/* no picture: the drawing itself takes the colour */
 	.drawing {
 		display: grid;
 		align-content: center;
 		height: 100%;
+		padding: clamp(14px, 2vw, 28px);
 		border-radius: 14px;
-		overflow: hidden;
-		transition:
-			background-color 0.9s,
-			color 0.9s;
-	}
-	.drawing.open {
-		background: light-dark(#2436f0, #ff4b4b);
-		color: light-dark(#ffffff, #0b0b0d);
 	}
 
 	.picker {
@@ -380,35 +345,26 @@
 	.picker :global(button) {
 		flex-basis: 0;
 	}
-	.index {
-		font-family: var(--mono);
-		font-size: 0.85em;
-	}
-	.name {
-		margin-left: 0.5em;
-	}
-
 	@media (max-width: 899px) {
 		.deck {
 			grid-template:
 				'stack' auto
 				'picker' auto
-				'number' auto
 				'story' auto / minmax(0, 1fr);
 			gap: 14px;
 		}
-		.number {
-			margin-top: 6px;
-		}
+		/* no room for five names: the bars alone, the names for screen readers */
 		.name {
-			display: none;
+			position: absolute;
+			inset: 0;
+			overflow: hidden;
+			text-indent: 200%;
+			white-space: nowrap;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.card,
-		.card::after,
-		.number div,
-		.drawing {
+		.card::after {
 			transition: none;
 		}
 	}

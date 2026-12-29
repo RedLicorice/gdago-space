@@ -118,7 +118,7 @@
 		width: min(66vw, 54svh);
 		text-align: center;
 		color: #141519;
-		--accent: #2436f0;
+		--accent: #cb2420;
 		--on-accent: #ffffff;
 	}
 	h2 {
