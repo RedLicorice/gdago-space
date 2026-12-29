@@ -3,25 +3,41 @@
 	import { asciiScene, CELL_RATIO, COLS, RAMP, ROWS } from '#lib/gfx/ascii.ts';
 	import { BAYER8 } from '#lib/gfx/bayer.ts';
 	import { drawCover, fetchAhead } from '#lib/gfx/photo.ts';
-	import { whenFontReady } from '#lib/gfx/stage.ts';
+	import { whenNear } from '#lib/gfx/stage.ts';
 	import { gsap, reducedMotion, whileVisible } from '#lib/motion.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { Picture, SceneName } from '#lib/content/types.ts';
 	import T from './T.svelte';
 
 	/**
-	 * A project's character drawing that turns into its photograph while it scrolls in: every
+	 * A project's character drawing that turns into its photograph once it is `open`: every
 	 * character shifts to the one that matches the photo there, takes its colour, then opens on it.
 	 */
-	let { scene, picture }: { scene: SceneName; picture: Picture } = $props();
+	let {
+		scene,
+		picture,
+		playing,
+		open
+	}: {
+		scene: SceneName;
+		picture: Picture;
+		/** the drawing moves */
+		playing: boolean;
+		/** closing it brings the drawing back at once */
+		open: boolean;
+	} = $props();
 
 	const FRAME = 1 / 18; // same film-like rate as Ascii.svelte
+	const MORPH = 1.7; // seconds
 	const CELLS = COLS * ROWS;
 	const FIRST = 32; // printable ASCII, the range the atlas holds
 	const LAST = 126;
 
 	let img: HTMLImageElement;
 	let canvas: HTMLCanvasElement;
+	let turn = $state.raw<(open: boolean) => void>();
+
+	$effect(() => turn?.(open));
 
 	const clamp = gsap.utils.clamp(0, 1);
 	const cellAt = (i: number) => [i % COLS, Math.floor(i / COLS)];
@@ -32,7 +48,7 @@
 	});
 	const local = (progress: number, turn: number) => clamp((progress * 1.5 - turn) / 0.5);
 
-	onMount(() => (reducedMotion() ? undefined : whenFontReady(start)));
+	onMount(() => (reducedMotion() ? undefined : whenNear(canvas, start)));
 
 	function start(): () => void {
 		const ctx = canvas.getContext('2d')!;
@@ -89,13 +105,13 @@
 			pen.putImageData(frame, 0, 0);
 		};
 
-		// `scroll` follows the page, `ready` lets a photo that loads late catch up smoothly
-		const state = { scroll: 0, ready: 0 };
+		// `ready` lets a photo that loads late catch up smoothly
+		const state = { open: 0, ready: 0 };
 		let drawn = -1;
 		let last = 0;
 
 		const draw = (time: number) => {
-			const p = state.scroll * state.ready;
+			const p = state.open * state.ready;
 			drawn = p;
 			last = time;
 			const { width: w, height: h } = canvas;
@@ -142,15 +158,16 @@
 		canvas.style.background = 'none';
 		resize.observe(canvas);
 		const stop = whileVisible(canvas, (time) => {
-			const p = state.scroll * state.ready;
-			if (p === drawn && (p >= 1 || time - last < FRAME)) return;
+			const p = state.open * state.ready;
+			if (p === drawn && (!playing || p >= 1 || time - last < FRAME)) return;
 			draw(time);
 		});
-		const scroll = gsap.to(state, {
-			scroll: 1,
-			ease: 'none',
-			scrollTrigger: { trigger: canvas, start: 'top 68%', end: 'center 50%', scrub: 0.4 }
-		});
+		let morph: gsap.core.Tween | undefined;
+		turn = (open) => {
+			morph?.kill();
+			if (open) morph = gsap.to(state, { open: 1, duration: MORPH, ease: 'sine.inOut' });
+			else state.open = 0;
+		};
 		let arrive: gsap.core.Tween | undefined;
 		let gone = false;
 		const stopFetching = fetchAhead(img);
@@ -168,8 +185,8 @@
 			stop();
 			stopFetching();
 			resize.disconnect();
-			scroll.scrollTrigger?.kill();
-			scroll.kill();
+			morph?.kill();
+			turn = undefined;
 			arrive?.kill();
 		};
 	}

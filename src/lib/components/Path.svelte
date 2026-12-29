@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import T from './T.svelte';
+	import Steps from './Steps.svelte';
 	import StoryFigure from './StoryFigure.svelte';
 	import { copy } from '#lib/content/copy.ts';
 	import { etch, reducedMotion } from '#lib/motion.ts';
@@ -59,13 +60,18 @@
 				<p><T v={steps[at].text} {live} /></p>
 			</div>
 		</div>
-		<div class="steps" class:auto class:waiting={!onScreen}>
-			{#each steps as step, i (step.word.en)}
-				<button type="button" aria-pressed={i === at} onclick={() => pick(i)}>
-					<span class="bar" class:past={i < at} onanimationend={next}></span>
-					<T v={step.word} />
-				</button>
-			{/each}
+		<div class="picker">
+			<Steps
+				count={steps.length}
+				{at}
+				seconds={5.5}
+				{auto}
+				waiting={!onScreen}
+				{pick}
+				full={next}
+			>
+				{#snippet label(i)}<T v={steps[i].word} />{/snippet}
+			</Steps>
 		</div>
 	</div>
 </section>
@@ -80,7 +86,7 @@
 		grid-template:
 			'title figure' auto
 			'story figure' 1fr
-			'steps figure' auto / minmax(0, 1fr) minmax(0, 1fr);
+			'picker figure' auto / minmax(0, 1fr) minmax(0, 1fr);
 		gap: clamp(20px, 3vw, 40px) clamp(24px, 4vw, 64px);
 	}
 	h2 {
@@ -128,59 +134,8 @@
 		color: var(--muted);
 		overflow-wrap: anywhere;
 	}
-	.steps {
-		grid-area: steps;
-		display: flex;
-		gap: 12px;
-	}
-	button {
-		position: relative;
-		flex: 1 1 auto;
-		min-height: 44px;
-		padding: 14px 0 6px;
-		border: 0;
-		background: none;
-		font: inherit;
-		font-size: 0.92rem;
-		line-height: 1.2;
-		text-align: left;
-		color: var(--muted);
-		cursor: pointer;
-		transition: color 0.2s;
-	}
-	button:hover,
-	button[aria-pressed='true'] {
-		color: var(--on-panel);
-	}
-	.bar {
-		position: absolute;
-		inset: 0 0 auto;
-		height: 2px;
-		background: var(--line);
-	}
-	.bar::after {
-		content: '';
-		display: block;
-		height: 100%;
-		background: var(--accent);
-		transform: scaleX(0);
-		transform-origin: left;
-	}
-	.auto .past::after,
-	[aria-pressed='true'] .bar::after {
-		transform: none;
-	}
-	/* the bar is the clock: when it is full, the next step comes */
-	.auto [aria-pressed='true'] .bar::after {
-		animation: fill 5.5s linear;
-	}
-	.waiting .bar::after {
-		animation-play-state: paused !important;
-	}
-	@keyframes fill {
-		from {
-			transform: scaleX(0);
-		}
+	.picker {
+		grid-area: picker;
 	}
 	@media (max-width: 899px) {
 		.wrap {
@@ -188,7 +143,7 @@
 				'title' auto
 				'figure' auto
 				'story' auto
-				'steps' auto / minmax(0, 1fr);
+				'picker' auto / minmax(0, 1fr);
 			gap: 20px;
 		}
 		.figure {
@@ -201,12 +156,6 @@
 		.word {
 			margin-bottom: 10px;
 			font-size: clamp(1.7rem, 8.8vw, 4.4rem);
-		}
-		.steps {
-			gap: 10px;
-		}
-		button {
-			font-size: clamp(0.74rem, 3.3vw, 0.92rem);
 		}
 	}
 </style>

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Hero from '#lib/components/Hero.svelte';
 	import Section from '#lib/components/Section.svelte';
-	import CaseCard from '#lib/components/CaseCard.svelte';
+	import Deck from '#lib/components/Deck.svelte';
 	import Path from '#lib/components/Path.svelte';
 	import Carousel from '#lib/components/Carousel.svelte';
 	import RepoList from '#lib/components/RepoList.svelte';
@@ -19,9 +19,7 @@
 <Hero />
 
 <Section id="work" title={copy.work.title} desc={copy.work.desc}>
-	{#each cases as study (study.slug)}
-		<CaseCard {study} />
-	{/each}
+	<Deck {cases} />
 </Section>
 
 <Path />
