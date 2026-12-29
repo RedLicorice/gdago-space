@@ -48,8 +48,8 @@ def bar_layers(w=640, h=170):
 if __name__ == '__main__':
     out = sys.argv[1]
     files = {
-        # used through <use href="/img/mark-etched.svg#mark">, so it takes the colours of where it stands
-        'mark-etched': svg(True, 'currentColor', 'var(--ember, #e5322d)').replace('<path', '<g id="mark"><path', 1).replace('</svg>', '</g></svg>'),
+        # used through <use href="/img/mark-etched.svg#mark">, or #steel and #caret alone, so it takes the colours of where it stands
+        'mark-etched': svg(True, 'currentColor', 'var(--ember, #e5322d)').replace('<path', '<g id="mark"><g id="steel"><path', 1).replace('<path fill="var(', '</g><path id="caret" fill="var(').replace('</svg>', '</g></svg>'),
         'bar-etched': bar_layers(),
         'favicon': svg(False, '#e8eaed', '#ff4b4b', bg=('#141519', 270), pad=220),
     }

@@ -7,6 +7,7 @@
 	import '@fontsource-variable/geist-mono/wght.css';
 	import '../app.css';
 	import polished from '#lib/fonts/Gdamasco-Polished.woff2?url';
+	import etched from '#lib/fonts/Gdamasco.woff2?url';
 	import Topbar from '#lib/components/Topbar.svelte';
 	import { initLang } from '#lib/i18n.svelte.ts';
 	import { reducedMotion } from '#lib/motion.ts';
@@ -31,6 +32,7 @@
 
 <svelte:head>
 	<link rel="preload" href={polished} as="font" type="font/woff2" crossorigin="anonymous" />
+	<link rel="preload" href={etched} as="font" type="font/woff2" crossorigin="anonymous" />
 	<link rel="manifest" href="/manifest.webmanifest" />
 	<link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
 </svelte:head>

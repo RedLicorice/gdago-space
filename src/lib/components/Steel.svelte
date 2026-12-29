@@ -2,13 +2,13 @@
 	import { onMount } from 'svelte';
 	import { gsap, reducedMotion, whileVisible } from '#lib/motion.ts';
 	import { fragment, STROKES } from '#lib/gfx/steelShader.ts';
-	import { createStage, whenFontReady } from '#lib/gfx/stage.ts';
+	import { createStage, whenNear } from '#lib/gfx/stage.ts';
 	import { phraseStrip } from '#lib/gfx/textures.ts';
 
 	/** Flowing Damascus steel behind a section. Decorative; fills its positioned parent. */
 	let host: HTMLDivElement;
 
-	onMount(() => whenFontReady(start));
+	onMount(() => whenNear(host, start));
 
 	function start(): () => void {
 		const still = reducedMotion();

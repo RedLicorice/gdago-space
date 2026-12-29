@@ -10,7 +10,8 @@
 	import { createStage, rgb } from '#lib/gfx/stage.ts';
 
 	/**
-	 * The opening: the etched mark stands where the metal goes. Its body comes apart into letters
+	 * The opening: the etched mark stands where the metal goes, its caret blinking while the rest
+	 * loads. As soon as everything is there it goes. Its body comes apart into letters
 	 * that go round in one orbit and become `title`, `button`, `rest` and the words around the
 	 * metal; its chevron becomes the metal. app.html decides whether it plays, by putting the class
 	 * `pour` on <html> before the first paint; if this script never runs, CSS shows the text.
@@ -39,12 +40,11 @@
 	} = $props();
 
 	// seconds
-	const START = 0.25; // the mark begins to come apart
-	const FLY = 5; // until the last letter is in its seat
-	const METAL = { start: 1.7, duration: 2.4 }; // from the chevron to the console
+	const FLY = 2.8; // until the last letter is in its seat
+	const METAL = { start: 0.9, duration: 1.4 }; // from the chevron to the console
 
 	let host: HTMLDivElement;
-	let mark: SVGSVGElement;
+	let mark: HTMLDivElement;
 
 	onMount(() => {
 		const root = document.documentElement;
@@ -189,20 +189,20 @@
 			.timeline({ onComplete: end })
 			// from here on the text is ours: the CSS that brings it back is for when we never come
 			.set(texts, { animation: 'none' }, 0)
-			.fromTo(canvas, { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0)
-			.set(mark, { opacity: 0 }, 0.15)
+			// the canvas has drawn the same mark over it
+			.set(mark, { opacity: 0 }, 0.05)
 			.set(panel.uMetal, { value: 0 }, 0)
-			.to(fly, { value: 1, duration: FLY, ease: 'none' }, START)
+			.to(fly, { value: 1, duration: FLY, ease: 'none' }, 0)
 			.to(
 				panel.uMetal,
 				{ value: 1, duration: METAL.duration, ease: 'sine.inOut', onComplete: formed },
 				METAL.start
 			)
 			// the page goes on where the letters have stopped
-			.set(panel.uReveal, { value: 1 }, START + FLY)
-			.set(seats, { value: 0 }, START + FLY)
-			.set(texts, { opacity: 1 }, START + FLY)
-			.set(canvas, { opacity: 0 }, START + FLY);
+			.set(panel.uReveal, { value: 1 }, FLY)
+			.set(seats, { value: 0 }, FLY)
+			.set(texts, { opacity: 1 }, FLY)
+			.set(canvas, { opacity: 0 }, FLY);
 
 		return () => {
 			stop();
@@ -214,9 +214,11 @@
 </script>
 
 <div class="pouring" bind:this={host} aria-hidden="true">
-	<svg bind:this={mark} viewBox="-60 -60 1120 1120">
-		<use href="/img/mark-etched.svg#mark" />
-	</svg>
+	<div class="mark" bind:this={mark}>
+		<svg viewBox="-60 -60 1120 1120"><use href="/img/mark-etched.svg#steel" /></svg>
+		<!-- by itself, so that it keeps blinking while the page is busy -->
+		<svg class="caret" viewBox="-60 -60 1120 1120"><use href="/img/mark-etched.svg#caret" /></svg>
+	</div>
 </div>
 
 <style>
@@ -239,24 +241,31 @@
 		inset: 0;
 	}
 	/* in the metal's place, and as large */
-	svg {
+	.mark {
+		position: relative;
 		grid-column: 2;
 		place-self: center;
 		width: min(72%, 530px, (100svh - var(--topbar)) * 0.74);
-		height: auto;
-		animation: appear 0.4s ease-out;
+		aspect-ratio: 1;
+	}
+	svg {
+		position: absolute;
+		inset: 0;
+	}
+	.caret {
+		animation: blink 0.8s steps(2, jump-none) infinite;
 	}
 	@media (max-width: 899px) {
 		.pouring {
 			grid-template-rows: var(--field) 1fr;
 		}
-		svg {
+		.mark {
 			grid-column: 1;
 			width: min(80%, var(--field) * 0.78);
 		}
 	}
-	@keyframes appear {
-		from {
+	@keyframes blink {
+		to {
 			opacity: 0;
 		}
 	}

@@ -4,7 +4,7 @@
 	import ButtonLink from './ButtonLink.svelte';
 	import { gsap, reducedMotion, whileVisible, etch } from '#lib/motion.ts';
 	import { eyeFragment } from '#lib/gfx/eyeShader.ts';
-	import { createStage, whenFontReady } from '#lib/gfx/stage.ts';
+	import { createStage, whenNear } from '#lib/gfx/stage.ts';
 	import { phraseStrip } from '#lib/gfx/textures.ts';
 	import { copy } from '#lib/content/copy.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
@@ -20,7 +20,7 @@
 		retype?.();
 	});
 
-	onMount(() => whenFontReady(start));
+	onMount(() => whenNear(host, start));
 
 	function start(): () => void {
 		const still = reducedMotion();

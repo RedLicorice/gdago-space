@@ -44,7 +44,8 @@ export function createStage(
 
 /** A computed colour as WebGL wants it. */
 export function rgb(color: string): number[] {
-	const ctx = document.createElement('canvas').getContext('2d')!;
+	// kept off the GPU: reading a pixel back from there stalls the page
+	const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
 	ctx.fillStyle = color;
 	ctx.fillRect(0, 0, 1, 1);
 	return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((c) => c / 255);
@@ -59,6 +60,27 @@ export function whenFontReady(start: () => () => void): () => void {
 	});
 	return () => {
 		gone = true;
+		dispose();
+	};
+}
+
+/**
+ * The same, but not before `el` is within a screen of being seen. Preparing a stage keeps the page
+ * busy for a while: those further down must not hold up the opening.
+ */
+export function whenNear(el: Element, start: () => () => void): () => void {
+	let dispose = () => {};
+	const observer = new IntersectionObserver(
+		([entry]) => {
+			if (!entry.isIntersecting) return;
+			observer.disconnect();
+			dispose = whenFontReady(start);
+		},
+		{ rootMargin: '100% 0px' }
+	);
+	observer.observe(el);
+	return () => {
+		observer.disconnect();
 		dispose();
 	};
 }

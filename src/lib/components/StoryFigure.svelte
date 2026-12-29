@@ -3,7 +3,7 @@
 	import { RenderTarget } from 'ogl';
 	import { gsap, reducedMotion, whileVisible } from '#lib/motion.ts';
 	import { lettersFragment, shapeFragment } from '#lib/gfx/figureShader.ts';
-	import { createStage, whenFontReady } from '#lib/gfx/stage.ts';
+	import { createStage, whenNear } from '#lib/gfx/stage.ts';
 	import { letterPage } from '#lib/gfx/textures.ts';
 	import { copy } from '#lib/content/copy.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
@@ -31,7 +31,7 @@
 		if (playing) show?.(step);
 	});
 
-	onMount(() => whenFontReady(start));
+	onMount(() => whenNear(host, start));
 
 	function start(): () => void {
 		const still = reducedMotion();
