@@ -14,11 +14,14 @@
 	let {
 		panel,
 		text,
+		formed,
 		ready
 	}: {
 		panel: Panel;
 		/** the elements whose lines the words stay clear of */
 		text: () => HTMLElement[];
+		/** resolves when the metal has its form, and the console can start typing */
+		formed: Promise<void>;
 		/** called once the first frame is on screen, when the panel can come in from zero, or if it never will */
 		ready: () => void;
 	} = $props();
@@ -72,9 +75,8 @@
 		drawScreen(screen, [], false);
 		const screenTexture = texture(screen);
 
-		const { ringAt: _, ...shared } = panel;
 		const uniforms = {
-			...shared,
+			...panel,
 			uDpr: { value: 1 },
 			uInk: { value: ink() },
 			uTime: { value: 0 },
@@ -190,7 +192,7 @@
 		setLanguage = () => {
 			setNextWords();
 			if (!molten) setWords();
-			if (heroForms[current].form === 'console' && !molten) rest();
+			if (heroForms[current].form === 'console' && !molten && scene) rest();
 			else draw();
 		};
 
@@ -202,12 +204,16 @@
 			moveY(gsap.utils.clamp(-1, 1, 1 - ((e.clientY - box.top) / box.height) * 2));
 		};
 
-		rest();
+		let disposed = false;
 		let stop = () => {};
 		if (still) {
-			panel.uReveal.value = 1;
-			draw();
+			panel.uReveal.value = panel.uMetal.value = 1;
+			rest();
 		} else {
+			formed.then(() => {
+				// unless a tap has already moved it on
+				if (!disposed && !molten && current === 0) rest();
+			});
 			window.addEventListener('pointermove', onMove, { passive: true });
 			let opened = false;
 			stop = whileVisible(host, (time) => {
@@ -220,10 +226,11 @@
 		}
 
 		return () => {
+			disposed = true;
 			stop();
 			stopTheme();
 			scene?.kill();
-			gsap.killTweensOf([panel.uReveal, uniforms.uPointer.value]);
+			gsap.killTweensOf([panel.uReveal, panel.uMetal, uniforms.uPointer.value]);
 			window.removeEventListener('pointermove', onMove);
 			setLanguage = undefined;
 			next = undefined;

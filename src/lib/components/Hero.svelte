@@ -16,13 +16,15 @@
 	const panel = createPanel();
 	let fieldDrawn = () => {};
 	const field = new Promise<void>((resolve) => (fieldDrawn = resolve));
+	let metalFormed = () => {};
+	const formed = new Promise<void>((resolve) => (metalFormed = resolve));
 	let fieldReady = false;
 	const opening = () => document.documentElement.classList.contains('pour');
 	/** Bring the panel in at its home, unless the opening is taking care of it. */
 	const settle = () => {
 		if (!fieldReady || opening()) return;
-		if (panel.uReveal.value < 1)
-			gsap.to(panel.uReveal, { value: 1, duration: 1.8, ease: 'power2.out' });
+		gsap.to(panel.uReveal, { value: 1, duration: 1.8, ease: 'power2.out' });
+		gsap.to(panel.uMetal, { value: 1, duration: 1.6, ease: 'sine.inOut', onComplete: metalFormed });
 	};
 	const ready = () => {
 		fieldReady = true;
@@ -32,7 +34,7 @@
 </script>
 
 <header class="hero">
-	<div class="field"><HeroField {panel} {ready} text={() => [title, lede, actions]} /></div>
+	<div class="field"><HeroField {panel} {ready} {formed} text={() => [title, lede, actions]} /></div>
 	<div class="text" bind:this={text}>
 		<h1 use:etch bind:this={title}><T v={copy.hero.title} /></h1>
 		<p class="lede" bind:this={lede}><T v={copy.hero.lede} /></p>
@@ -44,6 +46,7 @@
 	<Pour
 		{panel}
 		{field}
+		formed={() => metalFormed()}
 		area={() => text}
 		title={() => title}
 		button={() => actions.firstElementChild as HTMLElement}

@@ -24,6 +24,7 @@ uniform vec2 uOrigin;
 uniform vec4 uKeep;
 uniform float uSpacing;
 uniform float uReveal;
+uniform float uMetal;
 uniform float uRadius;
 uniform vec3 uInk;         // colour of the words
 uniform float uDpr;
@@ -126,6 +127,8 @@ vec3 warp(vec3 p) {
 float map(vec3 p) {
 	p = warp(p);
 	float d = form(uFrom, p);
+	// it starts as a drop
+	if (uMetal < 1.0) d = mix(length(p) - 0.92 * smoothstep(0.0, 0.75, uMetal), d, smoothstep(0.5, 1.0, uMetal));
 	if (uMix > 0.0) {
 		// between two forms the metal gathers into a drop
 		d = mix(d, form(uTo, p), uMix);
@@ -159,16 +162,20 @@ void main() {
 	vec2 px = gl_FragCoord.xy / uDpr - uOrigin;
 	vec2 p = px - uSize * 0.5;
 
-	// --- rings, pushed aside by the metal: ringAt() in panel.ts is the same, the other way round
+	// --- rings, pushed aside by the metal
 	float around = length(p) / uRadius - 1.05;
 	vec2 rp = p * (1.0 - 0.2 * exp(-max(around, 0.0) * 2.4)) - uPointer * 10.0;
 	float words = 0.0, thin = thinned(px);
 	if (thin < 1.0) words = rings(rp, uSpacing, thin) * (1.0 - 0.6 * thin);
 	vec4 col = vec4(uInk, 1.0) * words * (0.18 + 0.6 * smoothstep(-0.1, 0.45, around));
+	// they come in as dots that grow outwards, and leave the middle to the mark until there is metal
+	float gone = 1.0 - uReveal * 2.2 + length(p) / length(uOrigin + uSize * 0.5);
+	col *= step(gone, bayer8(px / 4.0) * 0.98 + 0.01);
+	col *= mix(smoothstep(0.1, 0.3, around), 1.0, smoothstep(0.55, 1.0, uMetal));
 
 	// --- liquid chrome
 	vec2 q = p / uRadius - uPointer * 0.05;
-	if (dot(q, q) < 2.6) {
+	if (uMetal > 0.0 && dot(q, q) < 2.6) {
 		mat2 yaw = rot(uTurn.y + 0.42 * sin(uTime * 0.55) + uPointer.x * 0.35);
 		mat2 pitch = rot(uTurn.x + 0.1 * sin(uTime * 0.41) - uPointer.y * 0.25);
 		vec3 ro = vec3(0.0, 0.0, 5.0);
@@ -220,14 +227,11 @@ void main() {
 			// text is etched in whichever tone the metal under it is not
 			vec2 suv = c / 1.62 + 0.5;
 			float inScreen = step(0.0, suv.x) * step(suv.x, 1.0) * step(0.0, suv.y) * step(suv.y, 1.0);
-			float type = texture2D(uScreen, suv).r * inScreen * step(0.5, n.z) * face;
+			float type = texture2D(uScreen, suv).r * inScreen * step(0.5, n.z) * face * smoothstep(0.9, 1.0, uMetal);
 			float lum = dot(metal, vec3(0.3, 0.6, 0.1));
 			metal = mix(metal, vec3(1.0 - smoothstep(0.42, 0.52, lum)), type);
 			col = mix(col, vec4(metal, 1.0), cover);
 		}
 	}
-
-	// --- the intro: dots that grow outwards from the metal
-	float gone = 1.0 - uReveal * 2.2 + length(p) / length(uOrigin + uSize * 0.5);
-	gl_FragColor = col * step(gone, bayer8(px / 4.0) * 0.98 + 0.01);
+	gl_FragColor = col;
 }`;

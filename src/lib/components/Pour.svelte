@@ -3,22 +3,22 @@
 	import { gsap, whileVisible } from '#lib/motion.ts';
 	import { heroForms } from '#lib/content/projects.ts';
 	import { pathsOf, traceText } from '#lib/gfx/drawings.ts';
-	import { pourFragment } from '#lib/gfx/pourShader.ts';
+	import { createLetters, type Drawing } from '#lib/gfx/orbits.ts';
 	import { phraseStrip } from '#lib/gfx/textures.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { Panel } from '#lib/gfx/panel.ts';
 	import { createStage, rgb } from '#lib/gfx/stage.ts';
-	import { createTransfer } from '#lib/gfx/transfer.ts';
 
 	/**
-	 * The opening: the etched mark stands where the text goes and dissolves into rings of letters that
-	 * stop where they make up `title`, `button` and `rest`, while some words leave their orbit
-	 * around the metal in `panel` for one around the mark. app.html decides whether it plays, by putting the class
-	 * `pour` on <html> before the first paint; if this script never runs, CSS shows the text.
+	 * The opening, one scene around one point: the etched mark stands where the metal goes, comes
+	 * apart into words that go round it and land as `title`, `button` and `rest`, while from its
+	 * heart grows the drop that becomes the metal. app.html decides whether it plays, by putting the
+	 * class `pour` on <html> before the first paint; if this script never runs, CSS shows the text.
 	 */
 	let {
 		panel,
 		field,
+		formed,
 		area,
 		title,
 		button,
@@ -28,7 +28,9 @@
 		panel: Panel;
 		/** resolves once the panel is being drawn */
 		field: Promise<void>;
-		/** the box that holds the text, and the mark before it */
+		/** to call when the metal has its form */
+		formed: () => void;
+		/** the box that holds the text */
 		area: () => HTMLElement;
 		title: () => HTMLElement;
 		button: () => HTMLElement;
@@ -37,10 +39,10 @@
 	} = $props();
 
 	// seconds
-	const GROW = 1.9; // the metal and its words come in
-	const START = 1.5; // the mark begins to dissolve
-	const FLY = 3.8; // until the last letter has become text
-	const TRANSFER = { start: 0.2, duration: 4 }; // some words go from the metal to the mark
+	const START = 0.25; // the mark begins to come apart
+	const FLY = 4.4; // until the last letter has become text
+	const WORDS = 1.6; // the rings around the mark come in
+	const METAL = { start: 0.8, duration: 2.6 }; // from a drop to the console
 
 	let host: HTMLDivElement;
 	let mark: SVGSVGElement;
@@ -78,23 +80,24 @@
 	function pour(etched: Path2D[], layers: Path2D[], end: () => void): () => void {
 		const sky = host.getBoundingClientRect();
 		const box = area().getBoundingClientRect();
-		const [left, top] = [box.left - sky.left, box.top - sky.top];
 		const at = mark.getBoundingClientRect();
 		const bar = button().getBoundingClientRect();
 
-		// --- the two drawings, in the code colours pourShader.ts explains
+		// --- the two drawings, in the code colours orbits.ts explains
 		const scale = Math.min(window.devicePixelRatio || 1, 2);
-		const drawing = (draw: (ctx: CanvasRenderingContext2D) => void) => {
+		const drawing = (
+			{ left, top, width, height }: DOMRect,
+			draw: (ctx: CanvasRenderingContext2D) => void
+		): Drawing => {
 			const canvas = document.createElement('canvas');
-			canvas.width = Math.ceil(box.width * scale);
-			canvas.height = Math.ceil(box.height * scale);
-			const ctx = canvas.getContext('2d')!;
-			ctx.scale(canvas.width / box.width, canvas.height / box.height);
+			canvas.width = Math.ceil(width * scale);
+			canvas.height = Math.ceil(height * scale);
+			const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+			ctx.scale(canvas.width / width, canvas.height / height);
 			draw(ctx);
-			return canvas;
+			return { canvas, box: [left - sky.left, top - sky.top, width, height] };
 		};
-		const markDrawing = drawing((ctx) => {
-			ctx.translate(at.left - box.left, at.top - box.top);
+		const markDrawing = drawing(at, (ctx) => {
 			ctx.scale(at.width / 1120, at.height / 1120);
 			ctx.translate(60, 60);
 			etched.forEach((path, i) => {
@@ -102,7 +105,7 @@
 				ctx.fill(path);
 			});
 		});
-		const textDrawing = drawing((ctx) => {
+		const textDrawing = drawing(box, (ctx) => {
 			traceText(ctx, title(), box);
 			ctx.fillStyle = '#0f0';
 			for (const node of rest()) traceText(ctx, node, box);
@@ -120,14 +123,10 @@
 			for (const path of layers) ctx.fill(path, 'evenodd');
 		});
 
-		const middle: [number, number] = [at.left + at.width / 2 - sky.left, at.top + at.height / 2 - sky.top];
-		const bottom = sky.height - parseFloat(getComputedStyle(host).paddingBottom);
-
 		const stage = createStage(host, 2.4e6, () => {
 			const { clientWidth, clientHeight } = host;
 			// the text has moved under the letters: leave it to the page
 			if (Math.abs(clientWidth - sky.width) > 1 || Math.abs(clientHeight - sky.height) > 1) return end();
-			uniforms.uDpr.value = stage.renderer.dpr;
 			draw();
 		});
 		const picture = (canvas: HTMLCanvasElement) => {
@@ -136,44 +135,31 @@
 			return texture;
 		};
 		const phrase = heroForms[0].rings[i18n.lang];
-		const cell = panel.uSpacing.value / 2;
-		const uniforms = {
-			uCanvas: { value: [sky.width, sky.height] },
-			uDpr: { value: 1 },
-			uFly: { value: 0 },
-			uBox: { value: [left, top, box.width, box.height] },
-			uMiddle: { value: middle },
-			uReach: { value: at.width / 2 },
-			uCell: { value: cell },
-			uMark: { value: picture(markDrawing) },
-			uText: { value: picture(textDrawing) },
-			uPhrase: { value: stage.texture(phraseStrip(phrase, Math.ceil(panel.uSpacing.value * scale))) },
-			uPhraseLen: { value: phrase.length },
-			uSteel: { value: rgb(getComputedStyle(title()).color) },
-			uMuted: { value: rgb(getComputedStyle(rest()[0]).color) },
-			uRed: { value: rgb(getComputedStyle(button()).backgroundColor) },
-			uLayer: { value: rgb(getComputedStyle(button(), '::before').backgroundColor) }
-		};
-		const mesh = stage.mesh(pourFragment, uniforms);
-		const { uSize, uOrigin } = panel;
-		const words = createTransfer(
+		const size = panel.uSpacing.value / 2;
+		const fly = { value: 0 };
+		const letters = createLetters(
 			stage.gl,
-			[sky.width, sky.height],
-			panel,
-			[uOrigin.value[0] + uSize.value[0] / 2, bottom - uOrigin.value[1] - uSize.value[1] / 2],
-			middle,
-			at.width / 2,
-			uniforms.uPhrase,
-			phrase.length,
-			uniforms.uSteel.value,
-			rgb(getComputedStyle(document.body).backgroundColor)
+			{
+				canvas: [sky.width, sky.height],
+				middle: [at.left + at.width / 2 - sky.left, at.top + at.height / 2 - sky.top],
+				size,
+				mark: markDrawing,
+				text: textDrawing
+			},
+			{
+				uFly: fly,
+				uSteel: { value: rgb(getComputedStyle(title()).color) },
+				uMuted: { value: rgb(getComputedStyle(rest()[0]).color) },
+				uRed: { value: rgb(getComputedStyle(button()).backgroundColor) },
+				uLayer: { value: rgb(getComputedStyle(button(), '::before').backgroundColor) }
+			},
+			picture,
+			{
+				texture: stage.texture(phraseStrip(phrase, Math.ceil(size * scale * 1.6))),
+				length: phrase.length
+			}
 		);
-		const transfer = { time: 0 };
-		const draw = () => {
-			words.move(transfer.time);
-			stage.renderer.render({ scene: mesh });
-			stage.renderer.render({ scene: words.mesh, clear: false });
-		};
+		const draw = () => stage.renderer.render({ scene: letters });
 
 		const { canvas } = stage.gl;
 		const texts = [title(), button(), ...rest()];
@@ -183,10 +169,14 @@
 			// from here on the text is ours: the CSS that brings it back is for when we never come
 			.set(texts, { animation: 'none' }, 0)
 			.fromTo(canvas, { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0)
-			.to(mark, { opacity: 0, duration: 0.15 }, 0.15)
-			.to(panel.uReveal, { value: 1, duration: GROW, ease: 'power1.out' }, 0)
-			.to(uniforms.uFly, { value: 1, duration: FLY, ease: 'none' }, START)
-			.to(transfer, { time: 1, duration: TRANSFER.duration, ease: 'none' }, TRANSFER.start)
+			.set(mark, { opacity: 0 }, 0.15)
+			.to(panel.uReveal, { value: 1, duration: WORDS, ease: 'power1.out' }, 0)
+			.to(fly, { value: 1, duration: FLY, ease: 'none' }, START)
+			.to(
+				panel.uMetal,
+				{ value: 1, duration: METAL.duration, ease: 'sine.inOut', onComplete: formed },
+				METAL.start
+			)
 			.to(texts, { opacity: 1, duration: 0.3 }, START + FLY)
 			.to(canvas, { opacity: 0, duration: 0.3 }, START + FLY + 0.2);
 
@@ -213,10 +203,9 @@
 		/* room below for the letters that turn past the text */
 		inset: 0 0 -72px;
 		padding-bottom: 72px;
-		grid-template-columns: var(--columns);
-		place-items: center;
+		grid-template: 1fr / var(--columns);
 		pointer-events: none;
-		z-index: 1; /* over the panel, whose `order` would put it on top */
+		z-index: 1;
 	}
 	:global(.pour) .pouring {
 		display: grid;
@@ -225,19 +214,21 @@
 		position: absolute;
 		inset: 0;
 	}
+	/* in the metal's place, and as large */
 	svg {
-		width: min(76%, 520px, 66svh);
+		grid-column: 2;
+		place-self: center;
+		width: min(72%, 530px, (100svh - var(--topbar)) * 0.74);
 		height: auto;
-		animation: appear 0.5s ease-out;
+		animation: appear 0.4s ease-out;
 	}
-	/* under the console: whole above the fold, browser bars included */
 	@media (max-width: 899px) {
 		.pouring {
-			place-items: start center;
+			grid-template-rows: var(--field) 1fr;
 		}
 		svg {
-			margin-top: var(--field);
-			width: min(76%, 520px, 42svh);
+			grid-column: 1;
+			width: min(80%, var(--field) * 0.78);
 		}
 	}
 	@keyframes appear {

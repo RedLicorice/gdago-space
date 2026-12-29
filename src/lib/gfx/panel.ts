@@ -1,7 +1,7 @@
 /**
  * Where the hero's metal and the words around it are. There is no visible panel: both lie on the
  * page itself, on a canvas as large as the hero, and the words thin out before they reach the text.
- * Shared with the opening, which drives uReveal. All lengths in css px.
+ * Shared with the opening, which drives uReveal and uMetal. All lengths in css px.
  */
 export const createPanel = () => ({
 	uSize: { value: [1, 1] }, // its home: the box the metal is centred in
@@ -9,14 +9,8 @@ export const createPanel = () => ({
 	uKeep: { value: [0, 0, 0, 0] }, // the text, from the same corner: left, bottom, right, top
 	uSpacing: { value: 18 }, // between rings
 	uRadius: { value: 100 }, // of the metal, more or less: its corners stick out
-	uReveal: { value: 0 }, // 0..1 intro
-	/** How far from the middle a ring is drawn: the metal pushes the ones around it outwards. */
-	ringAt(radius: number) {
-		let r = radius;
-		for (let i = 0; i < 8; i++)
-			r = radius / (1 - 0.2 * Math.exp(-Math.max(r / this.uRadius.value - 1.05, 0) * 2.4));
-		return r;
-	}
+	uReveal: { value: 0 }, // 0..1, the words come in
+	uMetal: { value: 0 } // 0 nothing, then a drop that grows, 1 the metal in its form
 });
 export type Panel = ReturnType<typeof createPanel>;
 
