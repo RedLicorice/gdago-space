@@ -19,7 +19,7 @@ const cover: Picture = {
 		'Four round watch screens: clock, weather, quick controls and the thinG logo',
 		'Quattro schermate rotonde: orologio, meteo, controlli rapidi e logo thinG'
 	),
-	width: 1080,
+	width: 1487,
 	height: 1080,
 	credit: bi('Simulator frames', 'Fotogrammi dal simulatore')
 };

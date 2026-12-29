@@ -1,6 +1,7 @@
 import type { SceneName } from '#lib/content/types.ts';
 
-const RAMP = ' .:-=+*#%@';
+/** Characters from empty to dense. */
+export const RAMP = ' .:-=+*#%@';
 /** Geist Mono: a cell is 0.6em wide and 1em tall. */
 export const CELL_RATIO = 0.6;
 export const COLS = 78;

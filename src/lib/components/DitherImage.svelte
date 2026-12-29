@@ -1,22 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { BAYER8 } from '#lib/gfx/bayer.ts';
+	import { drawCover, fetchAhead } from '#lib/gfx/photo.ts';
 	import { gsap, reducedMotion } from '#lib/motion.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
 	import type { Picture } from '#lib/content/types.ts';
-	import T from './T.svelte';
 
 	/** An image that arrives as a one-bit dither and resolves into the photograph on scroll. */
-	let {
-		picture,
-		fill = false,
-		eager = false
-	}: {
-		picture: Picture;
-		/** crop to the parent's box, and show the credit line since there is no caption */
-		fill?: boolean;
-		eager?: boolean;
-	} = $props();
+	let { picture }: { picture: Picture } = $props();
 
 	const CELL = 3; // css px per dither dot
 	const INK = [20, 21, 25];
@@ -38,10 +29,7 @@
 		const start = () => {
 			const cols = (canvas.width = Math.max(1, Math.round(img.clientWidth / CELL)));
 			const rows = (canvas.height = Math.max(1, Math.round(img.clientHeight / CELL)));
-			// same crop as object-fit: cover
-			const scale = Math.max(cols / img.naturalWidth, rows / img.naturalHeight);
-			const [w, h] = [img.naturalWidth * scale, img.naturalHeight * scale];
-			ctx.drawImage(img, (cols - w) / 2, (rows - h) / 2, w, h);
+			drawCover(ctx, img, cols, rows);
 			const frame = ctx.getImageData(0, 0, cols, rows);
 			const px = frame.data;
 			for (let i = 0; i < cols * rows; i++) {
@@ -72,36 +60,26 @@
 			});
 			observer.observe(canvas);
 		};
-		// fetch ahead of the browser's own lazy loading, so the dither is ready when it scrolls in
-		const ahead = new IntersectionObserver(
-			([entry]) => {
-				if (!entry.isIntersecting) return;
-				ahead.disconnect();
-				img.loading = 'eager';
-			},
-			{ rootMargin: '150% 0px' }
-		);
-		ahead.observe(img);
+		const stopFetching = fetchAhead(img);
 		img.decode().then(start, () => (canvas.style.display = 'none')); // a broken image shows its alt text
 		return () => {
-			ahead.disconnect();
+			stopFetching();
 			observer?.disconnect();
 			tween?.kill();
 		};
 	});
 </script>
 
-<div class="dither" class:fill>
+<div class="dither">
 	<img
 		bind:this={img}
 		src={picture.src}
 		alt={picture.alt[i18n.lang]}
 		width={picture.width}
 		height={picture.height}
-		loading={eager ? 'eager' : 'lazy'}
+		loading="lazy"
 	/>
 	<canvas bind:this={canvas} aria-hidden="true"></canvas>
-	{#if fill && picture.credit}<small><T v={picture.credit} /></small>{/if}
 </div>
 
 <style>
@@ -113,23 +91,6 @@
 		display: block;
 		width: 100%;
 		height: auto;
-	}
-	.fill,
-	.fill img {
-		height: 100%;
-	}
-	.fill img {
-		object-fit: cover;
-	}
-	small {
-		position: absolute;
-		left: 8px;
-		bottom: 8px;
-		padding: 2px 7px;
-		border-radius: 6px;
-		background: var(--panel);
-		color: var(--on-panel);
-		font-size: 0.72rem;
 	}
 	canvas {
 		position: absolute;

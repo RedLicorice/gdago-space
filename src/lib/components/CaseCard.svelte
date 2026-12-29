@@ -1,14 +1,14 @@
 <script lang="ts">
 	import T from './T.svelte';
 	import Ascii from './Ascii.svelte';
-	import DitherImage from './DitherImage.svelte';
+	import AsciiPhoto from './AsciiPhoto.svelte';
 	import { copy } from '#lib/content/copy.ts';
 	import type { CaseStudy } from '#lib/content/types.ts';
 
 	let { study }: { study: CaseStudy } = $props();
 </script>
 
-<article class:covered={study.cover}>
+<article>
 	<div class="title">
 		<h3><a href="/{study.slug}/">{study.name}</a></h3>
 		<p class="headline"><T v={study.product.headline} /></p>
@@ -18,19 +18,23 @@
 		<p class="topics">{study.tags.join(', ')}</p>
 		<p class="more"><span><T v={copy.work.read} /></span><small><T v={study.status} /></small></p>
 	</div>
-	<div class="scene on-ink"><Ascii scene={study.scene} /></div>
-	{#if study.cover}
-		<div class="cover" style:--ratio={study.cover.width / study.cover.height}><DitherImage picture={study.cover} fill /></div>
-	{/if}
+	<div class="picture">
+		{#if study.cover}
+			<AsciiPhoto scene={study.scene} picture={study.cover} />
+		{:else}
+			<div class="drawing on-ink"><Ascii scene={study.scene} /></div>
+		{/if}
+	</div>
 </article>
 
 <style>
-	/* words on the first row, pictures on the second */
+	/* the picture on the left, the words beside it */
 	article {
 		position: relative;
 		display: grid;
 		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-		gap: clamp(20px, 2.6vw, 36px) 12px;
+		grid-template-rows: auto 1fr;
+		gap: clamp(20px, 2.6vw, 36px) clamp(28px, 3.4vw, 48px);
 		padding-block: clamp(28px, 4vw, 56px);
 		border-top: 1px solid var(--line);
 	}
@@ -86,33 +90,12 @@
 		font-size: 0.88rem;
 		color: var(--muted);
 	}
-	.scene {
-		display: grid;
-		align-items: center;
+	.picture {
+		grid-area: 1 / 1 / span 2;
+	}
+	.drawing {
 		padding: clamp(14px, 2vw, 28px);
 		border-radius: 14px;
-		overflow: hidden;
-	}
-	.cover {
-		min-height: 0;
-		border-radius: 14px;
-		overflow: hidden;
-	}
-	/* the cover takes the scene's height instead of setting its own */
-	.cover :global(.dither) {
-		contain: size;
-	}
-	/* without a cover the drawing sits beside the words */
-	@media (min-width: 900px) {
-		article:not(.covered) {
-			grid-template-rows: auto 1fr;
-		}
-		article:not(.covered) .scene {
-			grid-area: 1 / 1 / span 2;
-		}
-		article:not(.covered) :is(.title, .text) {
-			padding-left: clamp(16px, 2.4vw, 36px);
-		}
 	}
 	@media (hover: hover) {
 		article:hover .more span {
@@ -121,7 +104,7 @@
 	}
 	@media (max-width: 899px) {
 		article {
-			grid-template-columns: minmax(0, 1fr);
+			grid-template: none / minmax(0, 1fr);
 			gap: 12px;
 		}
 		.title {
@@ -131,8 +114,8 @@
 			order: 1;
 			padding-top: 4px;
 		}
-		.cover {
-			aspect-ratio: var(--ratio);
+		.picture {
+			grid-area: auto;
 		}
 	}
 </style>
