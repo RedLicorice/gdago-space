@@ -27,7 +27,7 @@ export const copy = {
 		location: bi('Rome, full remote', 'Roma, full remote'),
 		work: bi('See the work', 'Guarda i lavori'),
 		nextForm: bi('Change the shape', 'Cambia forma'),
-		/** wraps around the rings: keep the trailing spaces */
+		/** wraps around the rings unless a project is on show: keep the trailing spaces */
 		rings: bi('TAKE IT APART  CHANGE IT  BUILD IT  ', 'SMONTALO  MODIFICALO  COSTRUISCILO  '),
 		console: [
 			bi('$ take it apart', '$ smontalo'),

@@ -3,12 +3,13 @@
 	import ButtonLink from './ButtonLink.svelte';
 	import HeroField from './HeroField.svelte';
 	import { copy } from '#lib/content/copy.ts';
+	import { etch } from '#lib/motion.ts';
 </script>
 
 <header class="hero">
 	<div class="field"><HeroField /></div>
 	<div class="text">
-		<h1><T v={copy.hero.title} /></h1>
+		<h1 use:etch><T v={copy.hero.title} /></h1>
 		<p class="lede"><T v={copy.hero.lede} /></p>
 		<div class="actions">
 			<ButtonLink cta={{ label: copy.hero.work, href: '#work' }} primary />

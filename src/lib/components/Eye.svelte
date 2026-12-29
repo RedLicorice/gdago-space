@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import T from './T.svelte';
 	import ButtonLink from './ButtonLink.svelte';
-	import { gsap, reducedMotion, whileVisible } from '#lib/motion.ts';
+	import { gsap, reducedMotion, whileVisible, etch } from '#lib/motion.ts';
 	import { eyeFragment } from '#lib/gfx/eyeShader.ts';
 	import { createStage, whenFontReady } from '#lib/gfx/stage.ts';
 	import { phraseStrip } from '#lib/gfx/textures.ts';
@@ -86,7 +86,7 @@
 	<div class="stage">
 		<div class="field" bind:this={host} aria-hidden="true"></div>
 		<div class="text eye-text" bind:this={text}>
-			<h2><T v={copy.footer.title} /></h2>
+			<h2 use:etch><T v={copy.footer.title} /></h2>
 			<ButtonLink cta={{ label: copy.nav.hi, href: '#hello' }} primary />
 		</div>
 	</div>

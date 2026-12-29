@@ -6,6 +6,7 @@
 	import { copy } from '#lib/content/copy.ts';
 	import { cases } from '#lib/content/projects.ts';
 	import type { Project } from '#lib/content/types.ts';
+	import { etch } from '#lib/motion.ts';
 
 	let { project }: { project: Project } = $props();
 	const product = $derived(project.product!);
@@ -18,7 +19,7 @@
 <ProductSections sections={product.sections} />
 <section class="wrap">
 	<div>
-		<h2><T v={product.closing.title} /></h2>
+		<h2 use:etch><T v={product.closing.title} /></h2>
 		<CtaRow ctas={product.closing.ctas} />
 	</div>
 	<a href="/{next.slug}/">
@@ -50,8 +51,6 @@
 	}
 	strong {
 		font-family: var(--display);
-		font-stretch: 118%;
-		font-weight: 640;
 		font-size: clamp(1.4rem, 2.4vw, 2rem);
 		line-height: 1.1;
 		text-decoration: underline;

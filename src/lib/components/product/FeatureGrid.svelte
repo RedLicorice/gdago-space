@@ -38,8 +38,6 @@
 	}
 	.number {
 		font-family: var(--display);
-		font-stretch: 150%;
-		font-weight: 700;
 		font-size: 2rem;
 		line-height: 1;
 		margin-bottom: 12px;

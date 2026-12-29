@@ -1,4 +1,5 @@
 import { bi } from './bi.ts';
+import { copy } from './copy.ts';
 import { aiGod } from './products/aiGod.ts';
 import { homeflow } from './products/homeflow.ts';
 import { minerva } from './products/minerva.ts';
@@ -6,7 +7,7 @@ import { nexusPatch } from './products/nexusPatch.ts';
 import { quizzer } from './products/quizzer.ts';
 import { thingOs } from './products/thingOs.ts';
 import type { FormName } from '#lib/gfx/heroShader.ts';
-import type { CaseStudy, Project } from './types.ts';
+import type { Bi, CaseStudy, Project } from './types.ts';
 
 const status = {
 	runningNotPublic: bi('Running, not public', 'Attivo, non pubblico'),
@@ -20,10 +21,10 @@ const status = {
 export const cases: CaseStudy[] = [minerva, aiGod, thingOs, nexusPatch, homeflow];
 
 /** The forms the hero's metal goes through, in order. */
-export const heroForms: { form: FormName; project?: CaseStudy }[] = [
-	{ form: 'console' },
-	{ form: 'prompt' },
-	...cases.map((project) => ({ form: project.form, project }))
+export const heroForms: { form: FormName; rings: Bi }[] = [
+	{ form: 'console', rings: copy.hero.rings },
+	{ form: 'prompt', rings: copy.hero.rings },
+	...cases
 ];
 
 /** "Also running" */

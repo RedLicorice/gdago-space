@@ -34,7 +34,7 @@
 	</Carousel>
 </Section>
 
-<Section id="open-source" title={copy.open.title} desc={copy.open.desc}>
+<Section id="open-source" title={copy.open.title} desc={copy.open.desc} steel>
 	<RepoList repos={openSource} />
 </Section>
 

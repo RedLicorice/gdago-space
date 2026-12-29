@@ -1,3 +1,21 @@
+/* our own typeface, built by type/. The polished cut is 9 KB and covers for the etched one while it loads */
+@font-face {
+	font-family: 'Gdamasco';
+	src: url('./lib/fonts/Gdamasco-Polished.woff2') format('woff2');
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Gdamasco Etched';
+	src: url('./lib/fonts/Gdamasco.woff2') format('woff2');
+	font-display: swap;
+}
+/* the acid: 0 is polished metal, 100 brings out every layer */
+@property --etch {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
 :root {
 	/* follows the system; data-theme overrides it */
 	color-scheme: light dark;
@@ -17,7 +35,10 @@
 	--panel-line: #353841;
 	--panel-accent: light-dark(#8e9aff, #ff5c5c);
 
-	--display: 'Anybody Variable', 'Arial Black', sans-serif;
+	--display: 'Gdamasco', 'Arial Black', sans-serif;
+	--etched: 'Gdamasco Etched', var(--display);
+	/* the one place where width carries the meaning: the steps in Path */
+	--stretchy: 'Anybody Variable', 'Arial Black', sans-serif;
 	--sans: 'Geist Variable', system-ui, sans-serif;
 	--mono: 'Geist Mono Variable', ui-monospace, monospace;
 
@@ -71,19 +92,29 @@ h2,
 h3 {
 	margin: 0;
 	font-family: var(--display);
-	font-stretch: 118%;
-	font-weight: 640;
-	line-height: 1.02;
-	letter-spacing: -0.025em;
+	font-weight: 400;
+	line-height: 1.08;
+	letter-spacing: -0.01em;
 	text-wrap: balance;
 }
+h1,
 h2 {
-	font-size: clamp(2rem, 5vw, 4rem);
+	--etch: 100;
+	font-family: var(--etched);
+	font-variation-settings: 'ETCH' var(--etch);
+	transition: --etch 1.8s cubic-bezier(0.3, 0, 0.3, 1);
+}
+h1.polished,
+h2.polished {
+	--etch: 0;
+	transition: none;
+}
+h2 {
+	font-size: clamp(1.8rem, 4.6vw, 3.7rem);
 }
 h3 {
 	font-size: 1.2rem;
 	line-height: 1.2;
-	letter-spacing: -0.01em;
 }
 .mono {
 	font-family: var(--mono);

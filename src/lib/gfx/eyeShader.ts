@@ -1,4 +1,4 @@
-import { chrome, common, rings } from './glsl.ts';
+import { chrome, common, onePhrase, rings } from './glsl.ts';
 
 /** Rings of text around an eye that opens: a paper-white pupil held by a rim of liquid chrome. */
 export const eyeFragment = /* glsl */ `
@@ -12,6 +12,7 @@ uniform float uPhraseLen;
 uniform sampler2D uPhrase;
 
 ${common}
+${onePhrase}
 ${rings}
 ${chrome}
 

@@ -1,0 +1,4 @@
+fonttools[woff]==4.69.1
+shapely==2.2.0
+numpy
+contourpy

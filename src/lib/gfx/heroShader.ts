@@ -30,11 +30,23 @@ uniform float uEnergy;     // how molten the metal is
 uniform vec2 uTurn;        // pitch, yaw
 uniform float uReveal;     // 0..1 intro
 uniform vec2 uEdge;        // width of the dissolving edge: left, bottom (css px)
-uniform float uPhraseLen;
 uniform sampler2D uPhrase;
+uniform float uPhraseLen;
+uniform sampler2D uPhraseNext;
+uniform float uPhraseNextLen;
+uniform float uSwap;       // 0 uPhrase, 1 uPhraseNext: spreads outwards from the metal
 uniform sampler2D uScreen;
 
 ${common}
+float ringSpacing() { return clamp(min(uSize.x, uSize.y) / 34.0, 15.0, 21.0); }
+float glyphAt(float index, float ring, vec2 uv) {
+	// the wave leaves one ring of dots between the old words and the new ones
+	float front = uSwap * (0.62 * length(uSize) / ringSpacing() + 2.0);
+	if (ring < front - 1.5)
+		return texture2D(uPhraseNext, vec2((mod(index, uPhraseNextLen) + uv.x) / uPhraseNextLen, uv.y)).r;
+	if (ring < front) return -1.0;
+	return texture2D(uPhrase, vec2((mod(index, uPhraseLen) + uv.x) / uPhraseLen, uv.y)).r;
+}
 ${rings}
 ${chrome}
 ${sdf}
@@ -137,12 +149,11 @@ void main() {
 	vec2 centre = vec2((uSize.x + uEdge.x * 0.55) * 0.5, (uSize.y + uEdge.y * 0.35) * 0.5);
 	vec2 p = px - centre;
 	float radius = clamp(side * 0.31, 84.0, 230.0);
-	float spacing = clamp(side / 34.0, 15.0, 21.0);
 
 	// --- rings, pushed aside by the metal
 	float around = length(p) / radius - 1.05;
 	vec2 rp = p * (1.0 - 0.2 * exp(-max(around, 0.0) * 2.4)) - uPointer * 10.0;
-	float text = rings(rp, spacing);
+	float text = rings(rp, ringSpacing());
 	vec3 col = mix(INK, PAPER, text * (0.2 + 0.74 * smoothstep(-0.1, 0.45, around)));
 
 	// --- liquid chrome

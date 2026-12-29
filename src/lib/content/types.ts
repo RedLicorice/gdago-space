@@ -90,4 +90,6 @@ export interface CaseStudy extends Project {
 	scene: SceneName;
 	/** what the liquid metal in the hero turns into for this project */
 	form: FormName;
+	/** the words around that form, uppercase; keep the trailing spaces */
+	rings: Bi;
 }

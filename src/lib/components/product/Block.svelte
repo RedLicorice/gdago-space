@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import T from '../T.svelte';
 	import type { Bi } from '#lib/content/types.ts';
+	import { etch } from '#lib/motion.ts';
 
 	/** A titled part of a product page. `split` puts the title beside the content on wide screens. */
 	let { title, split = false, children }: { title: Bi; split?: boolean; children: Snippet } =
@@ -9,7 +10,7 @@
 </script>
 
 <section class="wrap" class:split>
-	<h2><T v={title} /></h2>
+	<h2 use:etch><T v={title} /></h2>
 	<div>{@render children()}</div>
 </section>
 

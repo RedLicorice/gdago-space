@@ -48,6 +48,7 @@ export default defineConfig({
 						'client/_app/**/*.{js,css}',
 						// Latin only: the other alphabets are cached if a page ever asks for them
 						'client/_app/**/*-latin-w*-normal*.woff2',
+						'client/_app/**/Gdamasco*.woff2',
 						'prerendered/**/*.html'
 					],
 					runtimeCaching: [

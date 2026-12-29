@@ -24,3 +24,19 @@ export function whileVisible(el: Element, frame: (time: number) => void): () => 
 		gsap.ticker.remove(frame);
 	};
 }
+
+/** Svelte action: a title arrives polished, and the acid brings its layers out once it is on screen. */
+export function etch(node: HTMLElement) {
+	if (reducedMotion()) return;
+	node.classList.add('polished');
+	const io = new IntersectionObserver(
+		([entry]) => {
+			if (!entry.isIntersecting) return;
+			io.disconnect();
+			node.classList.remove('polished');
+		},
+		{ rootMargin: '0px 0px -18% 0px' }
+	);
+	io.observe(node);
+	return { destroy: () => io.disconnect() };
+}

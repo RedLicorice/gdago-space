@@ -47,7 +47,6 @@
 	h3 {
 		font-size: clamp(1.9rem, 3.4vw, 3rem);
 		line-height: 1;
-		letter-spacing: -0.03em;
 	}
 	h3 a {
 		text-decoration: none;

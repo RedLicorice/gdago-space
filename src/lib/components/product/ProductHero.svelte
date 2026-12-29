@@ -4,6 +4,7 @@
 	import CtaRow from './CtaRow.svelte';
 	import { copy } from '#lib/content/copy.ts';
 	import type { Project } from '#lib/content/types.ts';
+	import { etch } from '#lib/motion.ts';
 
 	let { project }: { project: Project } = $props();
 	const product = $derived(project.product!);
@@ -13,7 +14,7 @@
 	<div class="text">
 		<a class="back" href="/#work">← <T v={copy.product.back} /></a>
 		<p class="name">{project.name}</p>
-		<h1><T v={product.headline} /></h1>
+		<h1 use:etch><T v={product.headline} /></h1>
 		<p class="subtitle"><T v={product.subtitle} /></p>
 		<p class="topics">{project.tags.join(', ')}</p>
 		<CtaRow ctas={product.ctas} />
@@ -43,8 +44,6 @@
 	.name {
 		margin-top: auto;
 		font-family: var(--display);
-		font-stretch: 140%;
-		font-weight: 700;
 		font-size: 1.2rem;
 	}
 	h1 {

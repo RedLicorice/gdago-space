@@ -30,6 +30,7 @@ export const thingOs: CaseStudy = {
 	tags: ['Embedded', 'IoT', 'ESP32-S3', 'Secure OTA', 'Companion app'],
 	scene: 'dial',
 	form: 'dial',
+	rings: bi('thinG OS  466 ROUND PIXELS  ', 'thinG OS  466 PIXEL ROTONDI  '),
 	cover,
 	desc: bi(
 		'An operating system for small round devices, with signed apps, updates that roll back by themselves, and a companion app on the iPhone.',

@@ -11,9 +11,6 @@
 	let host: HTMLDivElement;
 	let setLanguage: (() => void) | undefined;
 	let next = $state<() => void>();
-	/** index in heroForms of the form on show; -1 while the metal is molten */
-	let shown = $state(0);
-	const project = $derived(heroForms[shown]?.project);
 
 	$effect(() => {
 		void i18n.lang;
@@ -34,7 +31,14 @@
 			draw();
 		});
 		const { texture } = stage;
-		const phrase = texture(phraseStrip(copy.hero.rings[i18n.lang]));
+		const strips = new Map<string, { texture: ReturnType<typeof texture>; length: number }>();
+		/** The words that go around a form, ready for the shader. */
+		const wordsOf = (index: number) => {
+			const text = heroForms[index].rings[i18n.lang];
+			if (!strips.has(text))
+				strips.set(text, { texture: texture(phraseStrip(text)), length: text.length });
+			return strips.get(text)!;
+		};
 		const screen = document.createElement('canvas');
 		screen.width = screen.height = SCREEN_SIZE;
 		drawScreen(screen, [], false);
@@ -52,8 +56,11 @@
 			uEnergy: { value: 0 },
 			uReveal: { value: 0 },
 			uEdge: { value: [0, 0] },
-			uPhraseLen: { value: copy.hero.rings[i18n.lang].length },
-			uPhrase: { value: phrase },
+			uPhrase: { value: wordsOf(0).texture },
+			uPhraseLen: { value: wordsOf(0).length },
+			uPhraseNext: { value: wordsOf(0).texture },
+			uPhraseNextLen: { value: wordsOf(0).length },
+			uSwap: { value: 0 },
 			uScreen: { value: screenTexture }
 		};
 		const mesh = stage.mesh(fragment, uniforms);
@@ -77,12 +84,23 @@
 			screenTexture.needsUpdate = true;
 		};
 		let current = 0;
+		let molten = false;
 		let scene: gsap.core.Timeline | undefined;
 
+		const setWords = () => {
+			uniforms.uPhrase.value = wordsOf(current).texture;
+			uniforms.uPhraseLen.value = wordsOf(current).length;
+			uniforms.uSwap.value = 0;
+		};
+		/** The words the wave brings in while the metal changes form. */
+		const setNextWords = () => {
+			uniforms.uPhraseNext.value = wordsOf(current).texture;
+			uniforms.uPhraseNextLen.value = wordsOf(current).length;
+		};
 		/** Hold the current form, then move on. */
 		const rest = () => {
 			scene?.kill();
-			shown = current;
+			molten = false;
 			const isConsole = heroForms[current].form === 'console';
 			if (isConsole) {
 				script = copy.hero.console.map((line) => line[i18n.lang]);
@@ -99,23 +117,25 @@
 		};
 		/** Melt into the next form, one full turn on the way. */
 		const morph = () => {
-			if (shown < 0) return;
+			if (molten) return;
 			current = (current + 1) % heroForms.length;
 			const { form } = heroForms[current];
 			const [pitch, yaw] = POSES[form];
-			const { uFrom, uTo, uMix, uEnergy, uTurn } = uniforms;
+			const { uFrom, uTo, uMix, uEnergy, uTurn, uSwap } = uniforms;
 			uTo.value = FORMS[form];
+			setNextWords();
 			const settle = () => {
 				uFrom.value = uTo.value;
 				uMix.value = 0;
 				uTurn.value[1] = yaw;
+				setWords();
 			};
 			if (still) {
 				uTurn.value[0] = pitch;
 				settle();
 				return rest();
 			}
-			shown = -1;
+			molten = true;
 			scene?.kill();
 			if (form === 'console') {
 				state.typed = 0;
@@ -127,7 +147,7 @@
 				.to(uMix, { value: 1, duration: 1.15, ease: 'power2.inOut' }, 0.25)
 				.to(uTurn.value, { 0: pitch, 1: yaw + Math.PI * 2, duration: 1.9, ease: 'power2.inOut' }, 0)
 				.to(uEnergy, { value: 0, duration: 1.3, ease: 'power3.out' }, 0.95)
-				.call(() => (shown = current), undefined, 1.5)
+				.to(uSwap, { value: 1, duration: 1.5, ease: 'power1.inOut' }, 0.5)
 				.call(() => {
 					settle();
 					rest();
@@ -135,11 +155,9 @@
 		};
 		next = morph;
 		setLanguage = () => {
-			const text = copy.hero.rings[i18n.lang];
-			phrase.image = phraseStrip(text);
-			phrase.needsUpdate = true;
-			uniforms.uPhraseLen.value = text.length;
-			if (heroForms[current].form === 'console' && shown >= 0) rest();
+			setNextWords();
+			if (!molten) setWords();
+			if (heroForms[current].form === 'console' && !molten) rest();
 			else draw();
 		};
 
@@ -185,11 +203,6 @@
 {#if next}
 	<button type="button" aria-label={copy.hero.nextForm[i18n.lang]} onclick={next}></button>
 {/if}
-{#if project}
-	{#key project.slug}
-		<a href="/{project.slug}/">{project.name}</a>
-	{/key}
-{/if}
 
 <style>
 	.field,
@@ -209,38 +222,5 @@
 	}
 	button:focus-visible {
 		outline-offset: -6px;
-	}
-	/* what the metal stands for right now */
-	a {
-		position: absolute;
-		right: 20px;
-		bottom: 24px;
-		display: flex;
-		align-items: center;
-		min-height: 44px;
-		padding: 0 18px;
-		border-radius: 22px;
-		background: var(--on-panel);
-		color: #141519;
-		font-weight: 560;
-		text-decoration: none;
-		animation: arrive 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-	}
-	@keyframes arrive {
-		from {
-			opacity: 0;
-			transform: translateY(10px);
-		}
-	}
-	@media (max-width: 899px) {
-		a {
-			right: 12px;
-			bottom: 12px;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		a {
-			animation: none;
-		}
 	}
 </style>

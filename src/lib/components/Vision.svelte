@@ -1,10 +1,11 @@
 <script lang="ts">
 	import T from './T.svelte';
 	import { copy } from '#lib/content/copy.ts';
+	import { etch } from '#lib/motion.ts';
 </script>
 
 <section id="vision" class="wrap">
-	<h2><T v={copy.vision.quote} /></h2>
+	<h2 use:etch><T v={copy.vision.quote} /></h2>
 	<p><T v={copy.vision.body} /></p>
 </section>
 

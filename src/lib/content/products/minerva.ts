@@ -19,6 +19,7 @@ export const minerva: CaseStudy = {
 	tags: ['Edge AI', 'Agentic', 'MCP', 'Linux kernel', 'Federation', 'Circular hardware'],
 	scene: 'federation',
 	form: 'owl',
+	rings: bi('MINERVA  LISTENS  SEES  ACTS  ', 'MINERVA  ASCOLTA  VEDE  AGISCE  '),
 	cover: photo,
 	desc: bi(
 		'Two phones headed for the bin, given a second life as AI agents. They listen, see, act with permission, and work as a federation.',

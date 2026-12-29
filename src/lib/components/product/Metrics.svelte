@@ -40,11 +40,8 @@
 	dd {
 		margin: 0;
 		font-family: var(--display);
-		font-stretch: 90%;
-		font-weight: 680;
-		font-size: clamp(2.6rem, 4.6vw, 4rem);
+		font-size: clamp(2.1rem, 3.5vw, 3rem);
 		line-height: 1;
-		letter-spacing: -0.03em;
 		white-space: nowrap;
 	}
 </style>

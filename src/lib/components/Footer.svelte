@@ -3,6 +3,7 @@
 	import Eye from './Eye.svelte';
 	import ContactCard from './ContactCard.svelte';
 	import { copy } from '#lib/content/copy.ts';
+	import { etch } from '#lib/motion.ts';
 
 	/** `eye` asks the closing question at full screen instead of as a heading */
 	let { eye = false }: { eye?: boolean } = $props();
@@ -11,7 +12,7 @@
 {#if eye}<Eye />{/if}
 <footer class="on-ink" id="hello" class:eye>
 	<div class="wrap">
-		{#if !eye}<h2><T v={copy.footer.title} /></h2>{/if}
+		{#if !eye}<h2 use:etch><T v={copy.footer.title} /></h2>{/if}
 		<div class="contacts">
 			<ContactCard label={copy.footer.business} user="recruiting" domain="gdago.space" />
 			<ContactCard label={copy.footer.play} user="contact" domain="gdago.space" />
@@ -19,7 +20,10 @@
 				<p class="mono">recruiting [at] gdago [dot] space<br />contact [at] gdago [dot] space</p>
 			</noscript>
 		</div>
-		<p class="signature"><T v={copy.footer.signature} /></p>
+		<div class="end">
+			<img src="/img/mark-etched.svg" alt="" width="112" height="112" loading="lazy" />
+			<p><T v={copy.footer.signature} /></p>
+		</div>
 	</div>
 </footer>
 
@@ -38,7 +42,12 @@
 		gap: 0 48px;
 		margin-block: clamp(32px, 5vw, 64px) clamp(56px, 8vw, 112px);
 	}
-	.signature {
+	.end {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		justify-content: space-between;
+		gap: 24px;
 		color: var(--muted);
 	}
 </style>

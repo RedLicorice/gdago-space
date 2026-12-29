@@ -24,7 +24,13 @@ float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75);
 float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 float bayer8(vec2 a) { return bayer4(0.5 * a) * 0.25 + bayer2(a); }`;
 
-/** Text in concentric circles. Needs uniforms uTime, uPhrase and uPhraseLen. */
+/** The same phrase on every ring. Needs uniforms uPhrase and uPhraseLen. */
+export const onePhrase = /* glsl */ `
+float glyphAt(float index, float ring, vec2 uv) {
+	return texture2D(uPhrase, vec2((mod(index, uPhraseLen) + uv.x) / uPhraseLen, uv.y)).r;
+}`;
+
+/** Text in concentric circles. Needs uniform uTime and glyphAt(): below 0 it leaves a dot. */
 export const rings = /* glsl */ `
 float rings(vec2 p, float spacing) {
 	float r = length(p) / spacing;
@@ -38,9 +44,9 @@ float rings(vec2 p, float spacing) {
 	float index = floor(cell);
 	vec2 uv = vec2(fract(cell), fract(r));
 	float on = step(0.4, noise(vec2(index * 0.16, ring * 0.45 + uTime * 0.09)));
-	float glyph = texture2D(uPhrase, vec2((mod(index, uPhraseLen) + uv.x) / uPhraseLen, uv.y)).r;
+	float glyph = glyphAt(index, ring, uv);
 	float dotted = smoothstep(0.13, 0.05, length((uv - 0.5) * vec2(0.66, 1.0)));
-	return mix(dotted * 0.4, glyph, on);
+	return mix(dotted * 0.4, glyph, on * step(0.0, glyph));
 }`;
 
 export const chrome = /* glsl */ `

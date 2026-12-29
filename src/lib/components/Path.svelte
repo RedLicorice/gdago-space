@@ -3,7 +3,7 @@
 	import T from './T.svelte';
 	import StoryFigure from './StoryFigure.svelte';
 	import { copy } from '#lib/content/copy.ts';
-	import { gsap, reducedMotion } from '#lib/motion.ts';
+	import { gsap, reducedMotion, etch } from '#lib/motion.ts';
 
 	/** each step's word is wider than the one before: the reach grows */
 	const WIDTHS = [55, 80, 108, 150];
@@ -30,7 +30,7 @@
 
 <section id="path" class="on-ink">
 	<div class="wrap">
-		<h2><T v={copy.path.title} /></h2>
+		<h2 use:etch><T v={copy.path.title} /></h2>
 		<div class="track">
 			<ol bind:this={list}>
 				{#each copy.path.steps as step, i (i)}
@@ -71,6 +71,7 @@
 		min-height: 74svh;
 	}
 	.word {
+		font-family: var(--stretchy);
 		font-size: clamp(2rem, 3.9vw, 3.7rem);
 		font-weight: 700;
 		line-height: 1;
