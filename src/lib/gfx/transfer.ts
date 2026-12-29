@@ -2,33 +2,37 @@ import { Geometry, Mesh, Program, type Texture } from 'ogl';
 import { letterRatio } from './glsl.ts';
 import type { Panel } from './panel.ts';
 
-// Words that change orbit, the way a spacecraft does. Each line starts on one of the rings around
-// the metal. On the far side it speeds up and leaves the ring along its tangent, on half an ellipse
-// with the metal in its focus (a Hohmann transfer); the ellipse touches a circle around the mark,
-// and there the line goes on, round the mark, until its letters are lost among the mark's own.
-// All lines turn the same way and their ellipses lie one inside the other: they never cross.
+// A few of the words around the metal change orbit, the way a spacecraft does; all the others stay
+// where they are. A line speeds up on its ring, leaves it along its tangent on the far side, and
+// follows half an ellipse with the metal in its focus (a Hohmann transfer), getting smaller. The
+// ellipse touches a circle around the mark, and there the line goes on, round the mark, until its
+// letters are lost among the mark's own. All lines turn the same way and their ellipses lie one
+// inside the other: they never cross. Where they pass, they cover the words of the rings.
 
 type Point = [number, number];
 
-const MOST_LINES = 6;
+const MOST_LINES = 4;
 const LONGEST = 80; // letters in a line
 const LOST = [4, 44]; // letters after the arrival, from the first to vanish to the last
-const LATE = 0.16; // of the whole time, between the first line to leave and the last
+const LEAVES = [-34, -10]; // where a letter sets itself apart from its ring
+const LATE = 0.24; // of the whole time, between the first line to leave and the last
 
 const vertex = /* glsl */ `
 attribute vec2 corner;     // -0.5..0.5
 attribute vec4 place;      // middle, y down, and which way it reads
-attribute vec3 letter;     // height, opacity, place in the phrase
+attribute vec4 letter;     // height, opacity, place in the phrase, how much it covers
 uniform vec2 uCanvas;
 varying vec2 vUv;
 varying float vOpacity;
 varying float vIndex;
+varying float vCovers;
 void main() {
 	vec2 at = corner * vec2(${letterRatio}, 1.0) * letter.x;
 	vec2 p = place.xy + place.zw * at.x + vec2(place.w, -place.z) * at.y;
 	vUv = corner + 0.5;
 	vOpacity = letter.y;
 	vIndex = letter.z;
+	vCovers = letter.w;
 	gl_Position = vec4(p / uCanvas * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);
 }`;
 const fragment = /* glsl */ `
@@ -36,12 +40,15 @@ precision highp float;
 uniform sampler2D uPhrase;
 uniform float uPhraseLen;
 uniform vec3 uInk;
+uniform vec3 uPaper;
 varying vec2 vUv;
 varying float vOpacity;
 varying float vIndex;
+varying float vCovers;
 void main() {
-	float glyph = texture2D(uPhrase, vec2((floor(vIndex + 0.5) + vUv.x) / uPhraseLen, vUv.y)).r;
-	gl_FragColor = vec4(uInk, 1.0) * glyph * vOpacity;
+	float glyph = 0.78 * texture2D(uPhrase, vec2((floor(vIndex + 0.5) + vUv.x) / uPhraseLen, vUv.y)).r;
+	vec4 behind = vec4(uPaper, 1.0) * vCovers * (1.0 - glyph);
+	gl_FragColor = (vec4(uInk, 1.0) * glyph + behind) * vOpacity;
 }`;
 
 /** One line's way, measured in letters: 0 is where it leaves its ring. */
@@ -112,32 +119,38 @@ export function createTransfer(
 	reach: number,
 	phrase: { value: Texture },
 	length: number,
-	ink: number[]
+	ink: number[],
+	paper: number[]
 ) {
 	const spacing = panel.uSpacing.value;
-	const first = Math.ceil(panel.uOrbit.value / spacing);
+	// the first ring clear of the metal's corners
+	let first = 2;
+	while (panel.ringAt((first + 0.5) * spacing) < panel.uRadius.value * 1.4 + spacing / 2) first++;
 	const apart = Math.hypot(mark[0] - middle[0], mark[1] - middle[1]);
 	// around the mark, but not so wide that the ellipses would cut through the rings they left
 	const orbit = Math.min(reach * 1.25, apart - panel.ringAt((first + 0.5) * spacing) * 1.1);
+	const edge = spacing * 0.8; // a line may brush the edge of the canvas
 	const ways: Way[] = [];
 	for (let i = 0; i < MOST_LINES; i++) {
 		// outer rings go to inner orbits, so that no line crosses another
 		const way = wayOf(first + i, panel, middle, mark, orbit - i * spacing * 0.8, length);
 		const inside = way.points.every(
 			({ x, y, at }) =>
-				at < 0 || at > way.arrival + LOST[1] || (x > 6 && x < width - 6 && y > 6 && y < height - 6)
+				at < 0 ||
+				at > way.arrival + LOST[1] ||
+				(x > -edge && x < width + edge && y > -edge && y < height + edge)
 		);
-		if (!inside && i > 1) break;
+		if (!inside && i > 0) break;
 		ways.push(way);
 	}
 
 	const count = ways.reduce((n, way) => n + way.letters, 0);
 	const place = new Float32Array(count * 4);
-	const letter = new Float32Array(count * 3);
+	const letter = new Float32Array(count * 4);
 	const geometry = new Geometry(gl, {
 		corner: { size: 2, data: new Float32Array([-0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5]) },
 		place: { size: 4, data: place, instanced: 1 },
-		letter: { size: 3, data: letter, instanced: 1 }
+		letter: { size: 4, data: letter, instanced: 1 }
 	});
 	const program = new Program(gl, {
 		vertex,
@@ -149,7 +162,8 @@ export function createTransfer(
 			uCanvas: { value: [width, height] },
 			uPhrase: phrase,
 			uPhraseLen: { value: length },
-			uInk: { value: ink }
+			uInk: { value: ink },
+			uPaper: { value: paper }
 		}
 	});
 	const mesh = new Mesh(gl, { geometry, program, mode: gl.TRIANGLE_STRIP, frustumCulled: false });
@@ -177,7 +191,9 @@ export function createTransfer(
 				const left = Math.min(Math.max((lost + 8 - at) / 8, 0), 1);
 				const away = Math.hypot(x - middle[0], y - middle[1]);
 				const come = Math.min(Math.max((seen - away) / 60, 0), 1);
-				letter.set([a.size, 0.78 * left * come, (letters - 1 - j) % length], n * 3);
+				const apart = Math.min(Math.max((at - LEAVES[0]) / (LEAVES[1] - LEAVES[0]), 0), 1);
+				const covers = Math.min(Math.max((arrival - at) / 16, 0), 1);
+				letter.set([a.size, left * come * apart, (letters - 1 - j) % length, covers], n * 4);
 			}
 		});
 		geometry.attributes.place.needsUpdate = true;

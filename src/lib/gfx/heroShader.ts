@@ -25,8 +25,6 @@ uniform vec4 uKeep;
 uniform float uSpacing;
 uniform float uReveal;
 uniform float uRadius;
-uniform float uOrbit;
-uniform float uOpening;
 uniform vec3 uInk;         // colour of the words
 uniform float uDpr;
 uniform float uTime;
@@ -149,14 +147,12 @@ vec3 normalAt(vec3 p) {
 }
 
 // how few words there can be at a point: none on the text and at the foot of the hero, fewer and
-// fewer going away from the metal's home. During the opening the outer rings are left to the words
-// that transfer.ts moves
-float thinned(vec2 px, vec2 ringed) {
+// fewer going away from the metal's home
+float thinned(vec2 px) {
 	float text = length(max(max(uKeep.xy - px, px - uKeep.zw), 0.0));
 	float thin = 1.0 - smoothstep(6.0, 110.0, text);
 	thin = max(thin, 1.0 - smoothstep(0.0, 150.0, px.y + uOrigin.y));
-	thin = max(thin, smoothstep(0.0, 150.0, max(-px.x, -px.y)));
-	return max(thin, uOpening * step(uOrbit, length(ringed)));
+	return max(thin, smoothstep(0.0, 150.0, max(-px.x, -px.y)));
 }
 
 void main() {
@@ -166,7 +162,7 @@ void main() {
 	// --- rings, pushed aside by the metal: ringAt() in panel.ts is the same, the other way round
 	float around = length(p) / uRadius - 1.05;
 	vec2 rp = p * (1.0 - 0.2 * exp(-max(around, 0.0) * 2.4)) - uPointer * 10.0;
-	float words = 0.0, thin = thinned(px, rp);
+	float words = 0.0, thin = thinned(px);
 	if (thin < 1.0) words = rings(rp, uSpacing, thin) * (1.0 - 0.6 * thin);
 	vec4 col = vec4(uInk, 1.0) * words * (0.18 + 0.6 * smoothstep(-0.1, 0.45, around));
 

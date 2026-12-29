@@ -12,8 +12,8 @@
 
 	/**
 	 * The opening: the etched mark stands where the text goes and dissolves into rings of letters that
-	 * stop where they make up `title`, `button` and `rest`, while words leave their orbit around the
-	 * metal in `panel` for one around the mark. app.html decides whether it plays, by putting the class
+	 * stop where they make up `title`, `button` and `rest`, while some words leave their orbit
+	 * around the metal in `panel` for one around the mark. app.html decides whether it plays, by putting the class
 	 * `pour` on <html> before the first paint; if this script never runs, CSS shows the text.
 	 */
 	let {
@@ -40,8 +40,7 @@
 	const GROW = 1.9; // the metal and its words come in
 	const START = 1.5; // the mark begins to dissolve
 	const FLY = 3.8; // until the last letter has become text
-	const TRANSFER = { start: 0.2, duration: 4 }; // words go from the metal to the mark
-	const CLEAR = { start: 3, duration: 1.6 }; // the rings they left fill up again
+	const TRANSFER = { start: 0.2, duration: 4 }; // some words go from the metal to the mark
 
 	let host: HTMLDivElement;
 	let mark: SVGSVGElement;
@@ -166,7 +165,8 @@
 			at.width / 2,
 			uniforms.uPhrase,
 			phrase.length,
-			uniforms.uSteel.value
+			uniforms.uSteel.value,
+			rgb(getComputedStyle(document.body).backgroundColor)
 		);
 		const transfer = { time: 0 };
 		const draw = () => {
@@ -182,20 +182,17 @@
 			.timeline({ onComplete: end })
 			// from here on the text is ours: the CSS that brings it back is for when we never come
 			.set(texts, { animation: 'none' }, 0)
-			.set(panel.uOpening, { value: 1 }, 0)
 			.fromTo(canvas, { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0)
 			.to(mark, { opacity: 0, duration: 0.15 }, 0.15)
 			.to(panel.uReveal, { value: 1, duration: GROW, ease: 'power1.out' }, 0)
 			.to(uniforms.uFly, { value: 1, duration: FLY, ease: 'none' }, START)
 			.to(transfer, { time: 1, duration: TRANSFER.duration, ease: 'none' }, TRANSFER.start)
-			.to(panel.uOpening, { value: 0, duration: CLEAR.duration, ease: 'sine.inOut' }, CLEAR.start)
 			.to(texts, { opacity: 1, duration: 0.3 }, START + FLY)
 			.to(canvas, { opacity: 0, duration: 0.3 }, START + FLY + 0.2);
 
 		return () => {
 			stop();
 			scene.kill();
-			panel.uOpening.value = 0;
 			gsap.set([mark, ...texts], { clearProps: 'opacity,animation' });
 			stage.dispose();
 		};

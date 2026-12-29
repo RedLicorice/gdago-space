@@ -1,7 +1,7 @@
 /**
  * Where the hero's metal and the words around it are. There is no visible panel: both lie on the
  * page itself, on a canvas as large as the hero, and the words thin out before they reach the text.
- * Shared with the opening, which drives uReveal and uOpening. All lengths in css px.
+ * Shared with the opening, which drives uReveal. All lengths in css px.
  */
 export const createPanel = () => ({
 	uSize: { value: [1, 1] }, // its home: the box the metal is centred in
@@ -9,9 +9,7 @@ export const createPanel = () => ({
 	uKeep: { value: [0, 0, 0, 0] }, // the text, from the same corner: left, bottom, right, top
 	uSpacing: { value: 18 }, // between rings
 	uRadius: { value: 100 }, // of the metal, more or less: its corners stick out
-	uOrbit: { value: 0 }, // rings from this one outwards wait while the opening is on
 	uReveal: { value: 0 }, // 0..1 intro
-	uOpening: { value: 0 }, // 1 while the opening is on
 	/** How far from the middle a ring is drawn: the metal pushes the ones around it outwards. */
 	ringAt(radius: number) {
 		let r = radius;
@@ -50,11 +48,6 @@ export function placePanel(panel: Panel, home: DOMRect, canvas: DOMRect, text: H
 		home.bottom - keep.top
 	];
 	const side = Math.min(w, h);
-	const spacing = Math.min(Math.max(side / 34, 15), 21);
-	panel.uSpacing.value = spacing;
+	panel.uSpacing.value = Math.min(Math.max(side / 34, 15), 21);
 	panel.uRadius.value = Math.min(Math.max(side * 0.31, 84), 230);
-	// the first ring clear of the metal's corners
-	let ring = 2;
-	while (panel.ringAt((ring + 0.5) * spacing) < panel.uRadius.value * 1.36) ring++;
-	panel.uOrbit.value = ring * spacing;
 }
