@@ -30,6 +30,18 @@ function paperOf(theme: Theme) {
 	return backgroundColor;
 }
 
+/** Call `changed` when the theme flips, by the toggle or by the system. Returns a stop function. */
+export function onThemeChange(changed: () => void): () => void {
+	const system = window.matchMedia('(prefers-color-scheme: dark)');
+	const toggle = new MutationObserver(changed);
+	toggle.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+	system.addEventListener('change', changed);
+	return () => {
+		toggle.disconnect();
+		system.removeEventListener('change', changed);
+	};
+}
+
 let wipe: gsap.core.Timeline | undefined;
 
 /** Flip the theme from `button`. Landing back on the system's own choice drops the override. */

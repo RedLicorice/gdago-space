@@ -15,11 +15,19 @@ export const POSES: Record<FormName, [number, number]> = {
 	house: [0.38, 0.6]
 };
 
-// One pass draws everything: rings of text in polar coordinates, a ray-marched body of liquid
-// chrome in front of them, and an ordered-dither edge where the panel dissolves into the page.
+// One pass draws everything: rings of text in polar coordinates and a ray-marched body of liquid
+// chrome in front of them, on nothing: the page shows through.
 export const fragment = /* glsl */ `
 precision highp float;
-uniform vec2 uSize;        // css px
+uniform vec2 uSize;        // these are explained in panel.ts
+uniform vec2 uOrigin;
+uniform vec4 uKeep;
+uniform float uSpacing;
+uniform float uReveal;
+uniform float uRadius;
+uniform float uOrbit;
+uniform float uOpening;
+uniform vec3 uInk;         // colour of the words
 uniform float uDpr;
 uniform float uTime;
 uniform vec2 uPointer;     // -1..1, eased
@@ -28,8 +36,6 @@ uniform float uTo;         // FORMS index
 uniform float uMix;        // 0 uFrom, 1 uTo
 uniform float uEnergy;     // how molten the metal is
 uniform vec2 uTurn;        // pitch, yaw
-uniform float uReveal;     // 0..1 intro
-uniform vec2 uEdge;        // width of the dissolving edge: left, bottom (css px)
 uniform sampler2D uPhrase;
 uniform float uPhraseLen;
 uniform sampler2D uPhraseNext;
@@ -38,10 +44,9 @@ uniform float uSwap;       // 0 uPhrase, 1 uPhraseNext: spreads outwards from th
 uniform sampler2D uScreen;
 
 ${common}
-float ringSpacing() { return clamp(min(uSize.x, uSize.y) / 34.0, 15.0, 21.0); }
 float glyphAt(float index, float ring, vec2 uv) {
 	// the wave leaves one ring of dots between the old words and the new ones
-	float front = uSwap * (0.62 * length(uSize) / ringSpacing() + 2.0);
+	float front = uSwap * (length(uOrigin + uSize * 0.5) / uSpacing + 2.0);
 	if (ring < front - 1.5)
 		return texture2D(uPhraseNext, vec2((mod(index, uPhraseNextLen) + uv.x) / uPhraseNextLen, uv.y)).r;
 	if (ring < front) return -1.0;
@@ -143,21 +148,30 @@ vec3 normalAt(vec3 p) {
 		+ e.yxy * map(p + e.yxy) + e.xxx * map(p + e.xxx));
 }
 
-void main() {
-	vec2 px = gl_FragCoord.xy / uDpr;
-	float side = min(uSize.x, uSize.y);
-	vec2 centre = vec2((uSize.x + uEdge.x * 0.55) * 0.5, (uSize.y + uEdge.y * 0.35) * 0.5);
-	vec2 p = px - centre;
-	float radius = clamp(side * 0.31, 84.0, 230.0);
+// how few words there can be at a point: none on the text and at the foot of the hero, fewer and
+// fewer going away from the metal's home. During the opening the outer rings are left to the words
+// that transfer.ts moves
+float thinned(vec2 px, vec2 ringed) {
+	float text = length(max(max(uKeep.xy - px, px - uKeep.zw), 0.0));
+	float thin = 1.0 - smoothstep(6.0, 110.0, text);
+	thin = max(thin, 1.0 - smoothstep(0.0, 150.0, px.y + uOrigin.y));
+	thin = max(thin, smoothstep(0.0, 150.0, max(-px.x, -px.y)));
+	return max(thin, uOpening * step(uOrbit, length(ringed)));
+}
 
-	// --- rings, pushed aside by the metal
-	float around = length(p) / radius - 1.05;
+void main() {
+	vec2 px = gl_FragCoord.xy / uDpr - uOrigin;
+	vec2 p = px - uSize * 0.5;
+
+	// --- rings, pushed aside by the metal: ringAt() in panel.ts is the same, the other way round
+	float around = length(p) / uRadius - 1.05;
 	vec2 rp = p * (1.0 - 0.2 * exp(-max(around, 0.0) * 2.4)) - uPointer * 10.0;
-	float text = rings(rp, ringSpacing());
-	vec3 col = mix(INK, PAPER, text * (0.2 + 0.74 * smoothstep(-0.1, 0.45, around)));
+	float words = 0.0, thin = thinned(px, rp);
+	if (thin < 1.0) words = rings(rp, uSpacing, thin) * (1.0 - 0.6 * thin);
+	vec4 col = vec4(uInk, 1.0) * words * (0.18 + 0.6 * smoothstep(-0.1, 0.45, around));
 
 	// --- liquid chrome
-	vec2 q = p / radius - uPointer * 0.05;
+	vec2 q = p / uRadius - uPointer * 0.05;
 	if (dot(q, q) < 2.6) {
 		mat2 yaw = rot(uTurn.y + 0.42 * sin(uTime * 0.55) + uPointer.x * 0.35);
 		mat2 pitch = rot(uTurn.x + 0.1 * sin(uTime * 0.41) - uPointer.y * 0.25);
@@ -168,7 +182,7 @@ void main() {
 		lo.xz *= yaw; ld.xz *= yaw;
 
 		// keep the closest approach: just outside the silhouette it gives a smooth edge
-		float pixel = 1.0 / (radius * uDpr);
+		float pixel = 1.0 / (uRadius * uDpr);
 		float t = 3.3, best = 1e3, at = t;
 		for (int i = 0; i < 72; i++) {
 			float d = map(lo + ld * t);
@@ -213,15 +227,11 @@ void main() {
 			float type = texture2D(uScreen, suv).r * inScreen * step(0.5, n.z) * face;
 			float lum = dot(metal, vec3(0.3, 0.6, 0.1));
 			metal = mix(metal, vec3(1.0 - smoothstep(0.42, 0.52, lum)), type);
-			col = mix(col, metal, cover);
+			col = mix(col, vec4(metal, 1.0), cover);
 		}
 	}
 
-	// --- dissolve into the page through an ordered dither
-	float gone = 0.0;
-	if (uEdge.x > 0.0) gone = max(gone, 1.0 - px.x / uEdge.x);
-	if (uEdge.y > 0.0) gone = max(gone, 1.0 - px.y / uEdge.y);
-	gone = max(gone, 1.0 - uReveal * 1.6 + length(p) / length(uSize));
-	float a = step(gone, bayer8(px / 4.0) * 0.98 + 0.01);
-	gl_FragColor = vec4(col * a, a);
+	// --- the intro: dots that grow outwards from the metal
+	float gone = 1.0 - uReveal * 2.2 + length(p) / length(uOrigin + uSize * 0.5);
+	gl_FragColor = col * step(gone, bayer8(px / 4.0) * 0.98 + 0.01);
 }`;

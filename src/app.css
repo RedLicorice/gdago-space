@@ -27,7 +27,7 @@
 	--line: light-dark(#c3c8cf, #2c2e34);
 	--accent: light-dark(#2436f0, #ff4b4b);
 	--on-accent: light-dark(#ffffff, #0b0b0d);
-	/* the red of the mark: its caret, and the button it melts into */
+	/* the red of the mark: its caret, and the button it becomes */
 	--ember: light-dark(#d92a26, #ff4b4b);
 
 	/* panels stay dark in both themes */

@@ -2,11 +2,26 @@
 	import { onMount } from 'svelte';
 	import { gsap, reducedMotion, whileVisible } from '#lib/motion.ts';
 	import { FORMS, fragment, POSES } from '#lib/gfx/heroShader.ts';
-	import { createStage, whenFontReady } from '#lib/gfx/stage.ts';
+	import { placePanel, type Panel } from '#lib/gfx/panel.ts';
+	import { createStage, rgb, whenFontReady } from '#lib/gfx/stage.ts';
 	import { drawScreen, phraseStrip, SCREEN_SIZE } from '#lib/gfx/textures.ts';
 	import { copy } from '#lib/content/copy.ts';
 	import { heroForms } from '#lib/content/projects.ts';
 	import { i18n } from '#lib/i18n.svelte.ts';
+	import { onThemeChange } from '#lib/theme.ts';
+
+	/** The metal and its words. The canvas fills the nearest positioned ancestor of its parent. */
+	let {
+		panel,
+		text,
+		ready
+	}: {
+		panel: Panel;
+		/** the elements whose lines the words stay clear of */
+		text: () => HTMLElement[];
+		/** called once the first frame is on screen, when the panel can come in from zero, or if it never will */
+		ready: () => void;
+	} = $props();
 
 	let host: HTMLDivElement;
 	let setLanguage: (() => void) | undefined;
@@ -17,17 +32,30 @@
 		setLanguage?.();
 	});
 
-	onMount(() => whenFontReady(start));
+	onMount(() =>
+		whenFontReady(() => {
+			try {
+				return start();
+			} catch {
+				// no WebGL: the page goes on without the panel
+				ready();
+				return () => {};
+			}
+		})
+	);
 
 	function start(): () => void {
-		// every pixel is ray-marched: cap how many there are
-		const stage = createStage(host, 1.6e6, () => {
-			const { clientWidth: w, clientHeight: h } = host;
+		// the canvas is larger than the panel's home, its parent
+		const home = host.parentElement!;
+		// at home every pixel may be ray-marched: cap how many there are. Those further out are cheap
+		const mostPixels = () =>
+			(1.6e6 * host.clientWidth * host.clientHeight) / (home.clientWidth * home.clientHeight);
+		const place = () =>
+			placePanel(panel, home.getBoundingClientRect(), host.getBoundingClientRect(), text());
+		const ink = () => rgb(getComputedStyle(home).color);
+		const stage = createStage(host, mostPixels, () => {
+			place();
 			uniforms.uDpr.value = stage.renderer.dpr;
-			uniforms.uSize.value = [w, h];
-			uniforms.uEdge.value = window.matchMedia('(min-width: 900px)').matches
-				? [Math.min(w * 0.2, 170), 0]
-				: [0, 72];
 			draw();
 		});
 		const { texture } = stage;
@@ -44,9 +72,11 @@
 		drawScreen(screen, [], false);
 		const screenTexture = texture(screen);
 
+		const { ringAt: _, ...shared } = panel;
 		const uniforms = {
-			uSize: { value: [1, 1] },
+			...shared,
 			uDpr: { value: 1 },
+			uInk: { value: ink() },
 			uTime: { value: 0 },
 			uPointer: { value: [0, 0] },
 			uFrom: { value: FORMS.console },
@@ -54,8 +84,6 @@
 			uMix: { value: 0 },
 			uTurn: { value: [...POSES.console] },
 			uEnergy: { value: 0 },
-			uReveal: { value: 0 },
-			uEdge: { value: [0, 0] },
 			uPhrase: { value: wordsOf(0).texture },
 			uPhraseLen: { value: wordsOf(0).length },
 			uPhraseNext: { value: wordsOf(0).texture },
@@ -67,6 +95,10 @@
 		const draw = () => stage.renderer.render({ scene: mesh });
 
 		const still = reducedMotion();
+		const stopTheme = onThemeChange(() => {
+			uniforms.uInk.value = ink();
+			draw();
+		});
 
 		// --- the console types its session, then the metal goes through every other form
 		const HOLD = 3.4; // seconds a form stays before it melts
@@ -101,6 +133,7 @@
 		const rest = () => {
 			scene?.kill();
 			molten = false;
+			place(); // the language may have changed the lines
 			const isConsole = heroForms[current].form === 'console';
 			if (isConsole) {
 				script = copy.hero.console.map((line) => line[i18n.lang]);
@@ -164,7 +197,7 @@
 		const moveX = gsap.quickTo(uniforms.uPointer.value, '0', { duration: 0.9, ease: 'power3' });
 		const moveY = gsap.quickTo(uniforms.uPointer.value, '1', { duration: 0.9, ease: 'power3' });
 		const onMove = (e: PointerEvent) => {
-			const box = host.getBoundingClientRect();
+			const box = home.getBoundingClientRect();
 			moveX(gsap.utils.clamp(-1, 1, ((e.clientX - box.left) / box.width) * 2 - 1));
 			moveY(gsap.utils.clamp(-1, 1, 1 - ((e.clientY - box.top) / box.height) * 2));
 		};
@@ -172,7 +205,7 @@
 		rest();
 		let stop = () => {};
 		if (still) {
-			uniforms.uReveal.value = 1;
+			panel.uReveal.value = 1;
 			draw();
 		} else {
 			window.addEventListener('pointermove', onMove, { passive: true });
@@ -181,16 +214,16 @@
 				uniforms.uTime.value = time;
 				draw();
 				if (opened) return;
-				// the first frame compiles the shader: only then can the reveal play from zero
 				opened = true;
-				gsap.to(uniforms.uReveal, { value: 1, duration: 1.8, ease: 'power2.out' });
+				ready();
 			});
 		}
 
 		return () => {
 			stop();
+			stopTheme();
 			scene?.kill();
-			gsap.killTweensOf([uniforms.uReveal, uniforms.uPointer.value]);
+			gsap.killTweensOf([panel.uReveal, uniforms.uPointer.value]);
 			window.removeEventListener('pointermove', onMove);
 			setLanguage = undefined;
 			next = undefined;
@@ -205,16 +238,18 @@
 {/if}
 
 <style>
-	.field,
-	button {
+	.field {
 		position: absolute;
 		inset: 0;
+		pointer-events: none;
 	}
 	.field :global(canvas) {
 		display: block;
 	}
 	button {
+		display: block;
 		width: 100%;
+		height: 100%;
 		border: 0;
 		background: none;
 		cursor: pointer;

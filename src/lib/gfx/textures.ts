@@ -12,13 +12,13 @@ function canvas2d(width: number, height: number) {
 }
 
 /** One row of equal cells, a character in each: the shader wraps it around the rings. */
-export function phraseStrip(phrase: string): HTMLCanvasElement {
-	const cell = 34;
-	const { canvas, ctx } = canvas2d(cell * phrase.length, 52);
-	ctx.font = `500 44px ${FONT}`;
+export function phraseStrip(phrase: string, height = 52): HTMLCanvasElement {
+	const cell = Math.round(height * 0.654);
+	const { canvas, ctx } = canvas2d(cell * phrase.length, height);
+	ctx.font = `500 ${height * 0.846}px ${FONT}`;
 	ctx.textAlign = 'center';
 	ctx.textBaseline = 'middle';
-	[...phrase].forEach((ch, i) => ctx.fillText(ch, (i + 0.5) * cell, 28));
+	[...phrase].forEach((ch, i) => ctx.fillText(ch, (i + 0.5) * cell, height * 0.54));
 	return canvas;
 }
 

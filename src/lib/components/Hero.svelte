@@ -4,44 +4,70 @@
 	import HeroField from './HeroField.svelte';
 	import Pour from './Pour.svelte';
 	import { copy } from '#lib/content/copy.ts';
-	import { etch } from '#lib/motion.ts';
+	import { createPanel } from '#lib/gfx/panel.ts';
+	import { etch, gsap } from '#lib/motion.ts';
 
 	let title: HTMLElement;
 	let lede: HTMLElement;
 	let actions: HTMLElement;
 	let location: HTMLElement;
+	let text: HTMLElement;
+
+	const panel = createPanel();
+	let fieldDrawn = () => {};
+	const field = new Promise<void>((resolve) => (fieldDrawn = resolve));
+	let fieldReady = false;
+	const opening = () => document.documentElement.classList.contains('pour');
+	/** Bring the panel in at its home, unless the opening is taking care of it. */
+	const settle = () => {
+		if (!fieldReady || opening()) return;
+		if (panel.uReveal.value < 1)
+			gsap.to(panel.uReveal, { value: 1, duration: 1.8, ease: 'power2.out' });
+	};
+	const ready = () => {
+		fieldReady = true;
+		fieldDrawn();
+		settle();
+	};
 </script>
 
 <header class="hero">
-	<div class="field"><HeroField /></div>
-	<div class="text">
+	<div class="field"><HeroField {panel} {ready} text={() => [title, lede, actions]} /></div>
+	<div class="text" bind:this={text}>
 		<h1 use:etch bind:this={title}><T v={copy.hero.title} /></h1>
 		<p class="lede" bind:this={lede}><T v={copy.hero.lede} /></p>
 		<div class="actions" bind:this={actions}>
 			<ButtonLink cta={{ label: copy.hero.work, href: '#work' }} forged />
 			<span class="location" bind:this={location}><T v={copy.hero.location} /></span>
 		</div>
-		<Pour
-			title={() => title}
-			button={() => actions.firstElementChild as HTMLElement}
-			rest={() => [lede, location]}
-		/>
 	</div>
+	<Pour
+		{panel}
+		{field}
+		area={() => text}
+		title={() => title}
+		button={() => actions.firstElementChild as HTMLElement}
+		rest={() => [lede, location]}
+		ended={settle}
+	/>
 </header>
 
 <style>
 	.hero {
+		--columns: minmax(0, 1fr) minmax(0, 1.08fr);
+		position: relative;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+		grid-template-columns: var(--columns);
 		min-height: min(calc(100svh - var(--topbar)), 980px);
 	}
+	/* not positioned: the canvas inside it fills the whole hero */
 	.field {
-		position: relative;
 		order: 1;
 		min-height: 420px;
 	}
 	.text {
 		position: relative;
+		z-index: 1;
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
@@ -65,7 +91,7 @@
 	.location {
 		color: var(--muted);
 	}
-	/* while the mark melts into them. If its script never comes, they show up by themselves */
+	/* while the mark turns into them. If its script never comes, they show up by themselves */
 	:global(.pour) :is(h1, .lede, .location, .actions > :global(a)) {
 		opacity: 0;
 		animation: show 0.4s 7s forwards;
@@ -77,13 +103,14 @@
 	}
 	@media (max-width: 899px) {
 		.hero {
-			grid-template-columns: minmax(0, 1fr);
+			--columns: minmax(0, 1fr);
+			--field: clamp(280px, 43svh, 480px);
 			min-height: 0;
 		}
 		.field {
 			order: 0;
 			min-height: 0;
-			height: clamp(280px, 43svh, 480px);
+			height: var(--field);
 		}
 		.text {
 			gap: 20px;

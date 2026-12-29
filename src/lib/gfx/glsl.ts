@@ -4,6 +4,9 @@ export const vertex = /* glsl */ `
 attribute vec2 position;
 void main() { gl_Position = vec4(position, 0.0, 1.0); }`;
 
+/** Width of a letter in the rings, over its height. */
+export const letterRatio = 0.66;
+
 export const common = /* glsl */ `
 const float TAU = 6.2831853;
 const vec3 INK = vec3(0.078, 0.082, 0.098);
@@ -32,22 +35,25 @@ float glyphAt(float index, float ring, vec2 uv) {
 
 /** Text in concentric circles. Needs uniform uTime and glyphAt(): below 0 it leaves a dot. */
 export const rings = /* glsl */ `
-float rings(vec2 p, float spacing) {
+// thin: 0 as many words as there can be, 1 none
+float rings(vec2 p, float spacing, float thin) {
 	float r = length(p) / spacing;
 	float ring = floor(r);
 	if (ring < 2.0) return 0.0;
 	float h = hash(vec2(ring, 7.0));
-	float count = floor(TAU * (ring + 0.5) / 0.66);
+	float count = floor(TAU * (ring + 0.5) / ${letterRatio});
 	float dir = mod(ring, 2.0) * 2.0 - 1.0;
 	float turn = atan(p.x, p.y) / TAU + h + dir * uTime * (0.05 + 0.11 * h) / (ring * 0.35 + 1.0);
 	float cell = fract(turn) * count;
 	float index = floor(cell);
 	vec2 uv = vec2(fract(cell), fract(r));
-	float on = step(0.4, noise(vec2(index * 0.16, ring * 0.45 + uTime * 0.09)));
+	float least = mix(0.36, 1.0, thin);
+	float on = smoothstep(least, least + 0.08, noise(vec2(index * 0.16, ring * 0.45 + uTime * 0.09)));
 	float glyph = glyphAt(index, ring, uv);
-	float dotted = smoothstep(0.13, 0.05, length((uv - 0.5) * vec2(0.66, 1.0)));
-	return mix(dotted * 0.4, glyph, on * step(0.0, glyph));
-}`;
+	float dotted = smoothstep(0.13, 0.05, length((uv - 0.5) * vec2(${letterRatio}, 1.0)));
+	return mix(dotted * 0.4 * (1.0 - thin), glyph, on * step(0.0, glyph));
+}
+float rings(vec2 p, float spacing) { return rings(p, spacing, 0.0); }`;
 
 export const chrome = /* glsl */ `
 // a mirror's response: dark floor, grey horizon, hard bright sky
