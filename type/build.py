@@ -17,7 +17,7 @@ import letters as Lt
 from shapes import ring
 from steel import closed_position, layers, signed, solid_contours, spline
 
-STEMS = 'bhiklmnpru'   # letters that start with a straight stroke
+STEMS = 'mnr'   # after an r these would read as one wider letter
 VARIANTS = 3   # drawings per letter: neighbours never repeat the same one
 
 def tt(contours):
@@ -66,7 +66,7 @@ def kerning(G, names):
             zone = (ys >= 0) & (ys < (top if not (a.islower() or b.islower()) else 560))
             white = np.minimum(gap[zone], cap+90).mean(); near = gap.min()
             k = (112-white)*.75
-            k = max(k, 34-near)                                    # never closer than this
+            k = max(k, 56-near)                                    # never closer than this: titles are set tight
             k = max(-120, min(20, k))
             if a == 'r' and b in STEMS: k = max(k, 34)             # rn must not read as m
             if abs(k) >= 9: out[a, b] = round(k)

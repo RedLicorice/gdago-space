@@ -17,7 +17,7 @@ export const copy = {
 	langToggleAria: bi("Passa all'italiano", 'Switch to English'),
 	hero: {
 		title: bi(
-			'I lead projects. I never stopped building.',
+			'I lead projects. I\u00a0never stopped building.',
 			'Guido progetti. Non ho mai smesso di costruire.'
 		),
 		lede: bi(

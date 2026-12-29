@@ -36,8 +36,21 @@ def svg(etch, fg, ac, bg=None, pad=60, style=''):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-pad} {-pad} {1000+2*pad} {1000+2*pad}">{style}{b}{p(c, fg, 21)}{p(chev, fg, 5)}{p(bar, ac, 9)}</svg>'
 
 
+def bar_layers(w=640, h=170):
+    """Only the dark layers of a bar of steel, up to its very edge: a CSS mask for the hero's button."""
+    o = ''
+    for rs in layers(box(-40, -40, w+40, h+40), 9):
+        for r in rs:
+            r = spline(np.array(r))
+            if len(r) > 2: o += path([[(x, y+1000-h, False) for x, y in r]])
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice"><path fill-rule="evenodd" d="{o}"/></svg>'
+
 if __name__ == '__main__':
     out = sys.argv[1]
-    light, dark = ('#141519', '#e5322d'), ('#e8eaed', '#ff4b4b')
-    files = {'mark-etched-light': svg(True, *light), 'mark-etched-dark': svg(True, *dark), 'favicon': svg(False, *dark, bg=('#141519', 270), pad=220)}
+    files = {
+        # used through <use href="/img/mark-etched.svg#mark">, so it takes the colours of where it stands
+        'mark-etched': svg(True, 'currentColor', 'var(--ember, #e5322d)').replace('<path', '<g id="mark"><path', 1).replace('</svg>', '</g></svg>'),
+        'bar-etched': bar_layers(),
+        'favicon': svg(False, '#e8eaed', '#ff4b4b', bg=('#141519', 270), pad=220),
+    }
     for n, s in files.items(): open(os.path.join(out, n+'.svg'), 'w').write(s)

@@ -27,6 +27,8 @@
 	--line: light-dark(#c3c8cf, #2c2e34);
 	--accent: light-dark(#2436f0, #ff4b4b);
 	--on-accent: light-dark(#ffffff, #0b0b0d);
+	/* the red of the mark: its caret, and the button it melts into */
+	--ember: light-dark(#d92a26, #ff4b4b);
 
 	/* panels stay dark in both themes */
 	--panel: light-dark(#141519, #17181b);
@@ -130,6 +132,7 @@ h3 {
 	--muted: var(--panel-muted);
 	--line: var(--panel-line);
 	--accent: var(--panel-accent);
+	--ember: #ff4b4b;
 }
 
 /* ---------- language-swap scramble ---------- */

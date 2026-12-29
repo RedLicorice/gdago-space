@@ -21,7 +21,9 @@
 			</noscript>
 		</div>
 		<div class="end">
-			<img src="/img/mark-etched.svg" alt="" width="112" height="112" loading="lazy" />
+			<svg viewBox="-60 -60 1120 1120" width="112" height="112" aria-hidden="true">
+				<use href="/img/mark-etched.svg#mark" />
+			</svg>
 			<p><T v={copy.footer.signature} /></p>
 		</div>
 	</div>
@@ -49,5 +51,8 @@
 		justify-content: space-between;
 		gap: 24px;
 		color: var(--muted);
+	}
+	.end svg {
+		color: var(--on-panel);
 	}
 </style>

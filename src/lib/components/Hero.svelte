@@ -2,19 +2,30 @@
 	import T from './T.svelte';
 	import ButtonLink from './ButtonLink.svelte';
 	import HeroField from './HeroField.svelte';
+	import Pour from './Pour.svelte';
 	import { copy } from '#lib/content/copy.ts';
 	import { etch } from '#lib/motion.ts';
+
+	let title: HTMLElement;
+	let lede: HTMLElement;
+	let actions: HTMLElement;
+	let location: HTMLElement;
 </script>
 
 <header class="hero">
 	<div class="field"><HeroField /></div>
 	<div class="text">
-		<h1 use:etch><T v={copy.hero.title} /></h1>
-		<p class="lede"><T v={copy.hero.lede} /></p>
-		<div class="actions">
-			<ButtonLink cta={{ label: copy.hero.work, href: '#work' }} primary />
-			<span class="location"><T v={copy.hero.location} /></span>
+		<h1 use:etch bind:this={title}><T v={copy.hero.title} /></h1>
+		<p class="lede" bind:this={lede}><T v={copy.hero.lede} /></p>
+		<div class="actions" bind:this={actions}>
+			<ButtonLink cta={{ label: copy.hero.work, href: '#work' }} forged />
+			<span class="location" bind:this={location}><T v={copy.hero.location} /></span>
 		</div>
+		<Pour
+			title={() => title}
+			button={() => actions.firstElementChild as HTMLElement}
+			rest={() => [lede, location]}
+		/>
 	</div>
 </header>
 
@@ -30,6 +41,7 @@
 		min-height: 420px;
 	}
 	.text {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
@@ -52,6 +64,16 @@
 	}
 	.location {
 		color: var(--muted);
+	}
+	/* while the mark melts into them. If its script never comes, they show up by themselves */
+	:global(.pour) :is(h1, .lede, .location, .actions > :global(a)) {
+		opacity: 0;
+		animation: show 0.4s 7s forwards;
+	}
+	@keyframes show {
+		to {
+			opacity: 1;
+		}
 	}
 	@media (max-width: 899px) {
 		.hero {
