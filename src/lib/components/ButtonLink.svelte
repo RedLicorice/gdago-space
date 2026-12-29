@@ -60,16 +60,17 @@
 		z-index: -1;
 		background: var(--layer);
 		mask: url('/img/bar-etched.svg') center / cover no-repeat;
-		transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+		transition: opacity 0.2s ease;
 	}
 	@media (hover: hover) {
-		.forged:hover::before {
-			transform: scale(1.5);
+		/* not while the opening plays: it reads the colours of the button at rest */
+		:global(html:not(.pour)) a:hover {
+			background: #0b0b0d;
+			border-color: #ff4b4b;
+			color: #ff4b4b;
 		}
-		a:not(.forged):hover {
-			background: var(--ink);
-			border-color: var(--ink);
-			color: var(--paper);
+		:global(html:not(.pour)) .forged:hover::before {
+			opacity: 0;
 		}
 	}
 </style>
