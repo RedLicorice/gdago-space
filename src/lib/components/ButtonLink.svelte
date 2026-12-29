@@ -50,7 +50,8 @@
 		border-color: transparent;
 		background: var(--ember);
 		color: var(--on-accent);
-		font-weight: 600;
+		font: 400 1.05rem/1.1 var(--etched);
+		font-variation-settings: 'ETCH' 100;
 	}
 	.forged::before {
 		content: '';

@@ -59,6 +59,7 @@
 	.hero {
 		--columns: minmax(0, 1fr) minmax(0, 1.08fr);
 		position: relative;
+		isolation: isolate;
 		display: grid;
 		grid-template-columns: var(--columns);
 		min-height: min(calc(100svh - var(--topbar)), 980px);

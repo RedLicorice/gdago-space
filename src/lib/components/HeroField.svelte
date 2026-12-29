@@ -79,7 +79,6 @@
 			...panel,
 			uDpr: { value: 1 },
 			uInk: { value: ink() },
-			uTime: { value: 0 },
 			uPointer: { value: [0, 0] },
 			uFrom: { value: FORMS.console },
 			uTo: { value: FORMS.console },
@@ -211,10 +210,10 @@
 			rest();
 		} else {
 			formed.then(() => {
+				if (!disposed) window.addEventListener('pointermove', onMove, { passive: true });
 				// unless a tap has already moved it on
 				if (!disposed && !molten && current === 0) rest();
 			});
-			window.addEventListener('pointermove', onMove, { passive: true });
 			let opened = false;
 			stop = whileVisible(host, (time) => {
 				uniforms.uTime.value = time;

@@ -33,25 +33,46 @@ float glyphAt(float index, float ring, vec2 uv) {
 	return texture2D(uPhrase, vec2((mod(index, uPhraseLen) + uv.x) / uPhraseLen, uv.y)).r;
 }`;
 
+/** How the letters sit on a ring: also in ringSeat() below, which must agree. Needs uniform uTime. */
+export const seats = /* glsl */ `
+// whole numbers only, so that every processor gets the same result
+float ringOwn(float ring) {
+	float n = ring * ring * 17.0 + ring * 31.0 + 7.0;
+	return (n - 61.0 * floor((n + 0.5) / 61.0)) / 61.0;
+}
+float ringCount(float ring) { return floor(TAU * (ring + 0.5) / ${letterRatio}); }
+// how far it has turned clockwise, in turns. The inner ones go round faster
+float ringTurn(float ring) {
+	float own = ringOwn(ring);
+	return uTime * (0.05 + 0.11 * own) / (ring * 0.35 + 1.0) - own;
+}
+// 1 a letter, 0 a dot. thin: 0 as many words as there can be, 1 none
+float ringWord(float index, float ring, float thin) {
+	float least = mix(0.36, 1.0, thin);
+	return smoothstep(least, least + 0.08, noise(vec2(index * 0.16, ring * 0.45 + uTime * 0.09)));
+}
+float ringDot(vec2 uv) { return 0.4 * smoothstep(0.13, 0.05, length((uv - 0.5) * vec2(${letterRatio}, 1.0))); }`;
+
+/** Where a letter of a ring is at `time`, in radians clockwise from the top. */
+export function ringSeat(ring: number, index: number, time: number) {
+	const own = ((ring * ring * 17 + ring * 31 + 7) % 61) / 61;
+	const turned = (time * (0.05 + 0.11 * own)) / (ring * 0.35 + 1) - own;
+	return 2 * Math.PI * ((index + 0.5) / ringCount(ring) + turned);
+}
+export const ringCount = (ring: number) => Math.floor((2 * Math.PI * (ring + 0.5)) / letterRatio);
+
 /** Text in concentric circles. Needs uniform uTime and glyphAt(): below 0 it leaves a dot. */
 export const rings = /* glsl */ `
-// thin: 0 as many words as there can be, 1 none
+${seats}
 float rings(vec2 p, float spacing, float thin) {
 	float r = length(p) / spacing;
 	float ring = floor(r);
 	if (ring < 2.0) return 0.0;
-	float h = hash(vec2(ring, 7.0));
-	float count = floor(TAU * (ring + 0.5) / ${letterRatio});
-	float dir = mod(ring, 2.0) * 2.0 - 1.0;
-	float turn = atan(p.x, p.y) / TAU + h + dir * uTime * (0.05 + 0.11 * h) / (ring * 0.35 + 1.0);
-	float cell = fract(turn) * count;
+	float cell = fract(atan(p.x, p.y) / TAU - ringTurn(ring)) * ringCount(ring);
 	float index = floor(cell);
 	vec2 uv = vec2(fract(cell), fract(r));
-	float least = mix(0.36, 1.0, thin);
-	float on = smoothstep(least, least + 0.08, noise(vec2(index * 0.16, ring * 0.45 + uTime * 0.09)));
 	float glyph = glyphAt(index, ring, uv);
-	float dotted = smoothstep(0.13, 0.05, length((uv - 0.5) * vec2(${letterRatio}, 1.0)));
-	return mix(dotted * 0.4 * (1.0 - thin), glyph, on * step(0.0, glyph));
+	return mix(ringDot(uv) * (1.0 - thin), glyph, ringWord(index, ring, thin) * step(0.0, glyph));
 }
 float rings(vec2 p, float spacing) { return rings(p, spacing, 0.0); }`;
 

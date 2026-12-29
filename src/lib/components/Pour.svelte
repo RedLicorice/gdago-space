@@ -10,10 +10,10 @@
 	import { createStage, rgb } from '#lib/gfx/stage.ts';
 
 	/**
-	 * The opening, one scene around one point: the etched mark stands where the metal goes, comes
-	 * apart into words that go round it and land as `title`, `button` and `rest`, while from its
-	 * heart grows the drop that becomes the metal. app.html decides whether it plays, by putting the
-	 * class `pour` on <html> before the first paint; if this script never runs, CSS shows the text.
+	 * The opening: the etched mark stands where the metal goes. Its body comes apart into letters
+	 * that go round in one orbit and become `title`, `button`, `rest` and the words around the
+	 * metal; its chevron becomes the metal. app.html decides whether it plays, by putting the class
+	 * `pour` on <html> before the first paint; if this script never runs, CSS shows the text.
 	 */
 	let {
 		panel,
@@ -40,9 +40,8 @@
 
 	// seconds
 	const START = 0.25; // the mark begins to come apart
-	const FLY = 4.4; // until the last letter has become text
-	const WORDS = 1.6; // the rings around the mark come in
-	const METAL = { start: 0.8, duration: 2.6 }; // from a drop to the console
+	const FLY = 5; // until the last letter is in its seat
+	const METAL = { start: 1.7, duration: 2.4 }; // from the chevron to the console
 
 	let host: HTMLDivElement;
 	let mark: SVGSVGElement;
@@ -109,6 +108,7 @@
 			traceText(ctx, title(), box);
 			ctx.fillStyle = '#0f0';
 			for (const node of rest()) traceText(ctx, node, box);
+			ctx.save();
 			ctx.translate(bar.left - box.left, bar.top - box.top);
 			ctx.beginPath();
 			ctx.roundRect(0, 0, bar.width, bar.height, bar.height / 2);
@@ -121,6 +121,9 @@
 			ctx.scale(cover, cover);
 			ctx.fillStyle = '#f0f';
 			for (const path of layers) ctx.fill(path, 'evenodd');
+			ctx.restore();
+			ctx.fillStyle = '#ff0';
+			traceText(ctx, button(), box);
 		});
 
 		const stage = createStage(host, 2.4e6, () => {
@@ -134,28 +137,46 @@
 			texture.premultiplyAlpha = true;
 			return texture;
 		};
+		// the middle of the rings, and where the mark is from there
+		const [width, height] = panel.uSize.value;
+		const middle: [number, number] = [
+			panel.uOrigin.value[0] + width / 2,
+			host.clientHeight - parseFloat(getComputedStyle(host).paddingBottom) - panel.uOrigin.value[1] - height / 2
+		];
+		const radius = panel.uRadius.value;
+		const unit = at.width / 1120;
+		panel.uHeart.value = [
+			(at.left + at.width / 2 - sky.left - middle[0]) / radius,
+			(middle[1] - at.top - at.height / 2 + sky.top) / radius,
+			unit / radius
+		];
 		const phrase = heroForms[0].rings[i18n.lang];
 		const size = panel.uSpacing.value / 2;
 		const fly = { value: 0 };
+		const seats = { value: 1 };
 		const letters = createLetters(
 			stage.gl,
 			{
+				panel,
+				seconds: FLY,
 				canvas: [sky.width, sky.height],
-				middle: [at.left + at.width / 2 - sky.left, at.top + at.height / 2 - sky.top],
+				middle,
 				size,
 				mark: markDrawing,
 				text: textDrawing
 			},
 			{
 				uFly: fly,
+				uSeats: seats,
 				uSteel: { value: rgb(getComputedStyle(title()).color) },
 				uMuted: { value: rgb(getComputedStyle(rest()[0]).color) },
 				uRed: { value: rgb(getComputedStyle(button()).backgroundColor) },
+				uLabel: { value: rgb(getComputedStyle(button()).color) },
 				uLayer: { value: rgb(getComputedStyle(button(), '::before').backgroundColor) }
 			},
 			picture,
 			{
-				texture: stage.texture(phraseStrip(phrase, Math.ceil(size * scale * 1.6))),
+				texture: stage.texture(phraseStrip(phrase)),
 				length: phrase.length
 			}
 		);
@@ -170,15 +191,18 @@
 			.set(texts, { animation: 'none' }, 0)
 			.fromTo(canvas, { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0)
 			.set(mark, { opacity: 0 }, 0.15)
-			.to(panel.uReveal, { value: 1, duration: WORDS, ease: 'power1.out' }, 0)
+			.set(panel.uMetal, { value: 0 }, 0)
 			.to(fly, { value: 1, duration: FLY, ease: 'none' }, START)
 			.to(
 				panel.uMetal,
 				{ value: 1, duration: METAL.duration, ease: 'sine.inOut', onComplete: formed },
 				METAL.start
 			)
-			.to(texts, { opacity: 1, duration: 0.3 }, START + FLY)
-			.to(canvas, { opacity: 0, duration: 0.3 }, START + FLY + 0.2);
+			// the page goes on where the letters have stopped
+			.set(panel.uReveal, { value: 1 }, START + FLY)
+			.set(seats, { value: 0 }, START + FLY)
+			.set(texts, { opacity: 1 }, START + FLY)
+			.set(canvas, { opacity: 0 }, START + FLY);
 
 		return () => {
 			stop();
@@ -205,7 +229,7 @@
 		padding-bottom: 72px;
 		grid-template: 1fr / var(--columns);
 		pointer-events: none;
-		z-index: 1;
+		z-index: -1; /* the metal covers the letters that pass behind it */
 	}
 	:global(.pour) .pouring {
 		display: grid;

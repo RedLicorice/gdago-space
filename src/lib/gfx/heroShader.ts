@@ -1,4 +1,5 @@
 import { chrome, common, owl, rings, sdf } from './glsl.ts';
+import { thinning } from './panel.ts';
 
 /** Forms the metal can take. The number selects the branch in `form()` below. */
 export const FORMS = { console: 0, prompt: 1, owl: 2, planet: 3, dial: 4, blocks: 5, house: 6 };
@@ -25,6 +26,7 @@ uniform vec4 uKeep;
 uniform float uSpacing;
 uniform float uReveal;
 uniform float uMetal;
+uniform vec3 uHeart;
 uniform float uRadius;
 uniform vec3 uInk;         // colour of the words
 uniform float uDpr;
@@ -52,6 +54,7 @@ float glyphAt(float index, float ring, vec2 uv) {
 	return texture2D(uPhrase, vec2((mod(index, uPhraseLen) + uv.x) / uPhraseLen, uv.y)).r;
 }
 ${rings}
+${thinning}
 ${chrome}
 ${sdf}
 float prompt(vec3 p) {
@@ -106,6 +109,13 @@ float house(vec3 p) {
 	d = min(d, min(roof, gable));
 	return min(d, box(p - vec3(0.42, 0.72, -0.25), vec3(0.11, 0.3, 0.11), 0.02));
 }
+// the chevron in the middle of the mark, flat: its outline is in mark.ts
+float chevron(vec3 p) {
+	vec2 q = vec2((p.x - uHeart.x) / uHeart.z + 500.0, abs((p.y - uHeart.y) / uHeart.z));
+	float d = max(dot(q - vec2(556.0, 0.0), vec2(0.681, 0.732)), dot(q - vec2(404.0, 0.0), vec2(-0.682, -0.732)));
+	d = max(d, dot(q - vec2(257.0, 137.0), vec2(-0.736, 0.678))) * uHeart.z;
+	return max(d, abs(p.z) - 0.06);
+}
 float form(float id, vec3 p) {
 	if (id < 0.5) return box(p, vec3(1.0, 1.0, 0.2), 0.18);
 	if (id < 1.5) return prompt(p);
@@ -125,10 +135,16 @@ vec3 warp(vec3 p) {
 		sin(p.x * 2.1 + p.y * 1.7 + uTime * 0.8));
 }
 float map(vec3 p) {
-	p = warp(p);
+	float m = smoothstep(0.0, 1.0, uMetal);
+	vec3 flat_ = p;
+	p = mix(p, warp(p), m);
 	float d = form(uFrom, p);
-	// it starts as a drop
-	if (uMetal < 1.0) d = mix(length(p) - 0.92 * smoothstep(0.0, 0.75, uMetal), d, smoothstep(0.5, 1.0, uMetal));
+	if (uMetal < 1.0) {
+		// the chevron swells into a drop, the drop takes the form
+		float grown = max(1.0 + min(uMetal, 0.0), 0.01);
+		d = mix(chevron(flat_ / grown) * grown, d, m);
+		d = mix(d, length(p) - 0.8, 2.6 * m * (1.0 - m));
+	}
 	if (uMix > 0.0) {
 		// between two forms the metal gathers into a drop
 		d = mix(d, form(uTo, p), uMix);
@@ -149,15 +165,6 @@ vec3 normalAt(vec3 p) {
 		+ e.yxy * map(p + e.yxy) + e.xxx * map(p + e.xxx));
 }
 
-// how few words there can be at a point: none on the text and at the foot of the hero, fewer and
-// fewer going away from the metal's home
-float thinned(vec2 px) {
-	float text = length(max(max(uKeep.xy - px, px - uKeep.zw), 0.0));
-	float thin = 1.0 - smoothstep(6.0, 110.0, text);
-	thin = max(thin, 1.0 - smoothstep(0.0, 150.0, px.y + uOrigin.y));
-	return max(thin, smoothstep(0.0, 150.0, max(-px.x, -px.y)));
-}
-
 void main() {
 	vec2 px = gl_FragCoord.xy / uDpr - uOrigin;
 	vec2 p = px - uSize * 0.5;
@@ -166,8 +173,8 @@ void main() {
 	float around = length(p) / uRadius - 1.05;
 	vec2 rp = p * (1.0 - 0.2 * exp(-max(around, 0.0) * 2.4)) - uPointer * 10.0;
 	float words = 0.0, thin = thinned(px);
-	if (thin < 1.0) words = rings(rp, uSpacing, thin) * (1.0 - 0.6 * thin);
-	vec4 col = vec4(uInk, 1.0) * words * (0.18 + 0.6 * smoothstep(-0.1, 0.45, around));
+	if (thin < 1.0 && uReveal > 0.0) words = rings(rp, uSpacing, thin) * shade(around, thin);
+	vec4 col = vec4(uInk, 1.0) * words;
 	// they come in as dots that grow outwards, and leave the middle to the mark until there is metal
 	float gone = 1.0 - uReveal * 2.2 + length(p) / length(uOrigin + uSize * 0.5);
 	col *= step(gone, bayer8(px / 4.0) * 0.98 + 0.01);
@@ -175,9 +182,10 @@ void main() {
 
 	// --- liquid chrome
 	vec2 q = p / uRadius - uPointer * 0.05;
-	if (uMetal > 0.0 && dot(q, q) < 2.6) {
-		mat2 yaw = rot(uTurn.y + 0.42 * sin(uTime * 0.55) + uPointer.x * 0.35);
-		mat2 pitch = rot(uTurn.x + 0.1 * sin(uTime * 0.41) - uPointer.y * 0.25);
+	if (uMetal > -1.0 && dot(q, q) < 2.6) {
+		float awake = smoothstep(0.0, 1.0, uMetal);
+		mat2 yaw = rot(awake * (uTurn.y + 0.42 * sin(uTime * 0.55) + uPointer.x * 0.35));
+		mat2 pitch = rot(awake * (uTurn.x + 0.1 * sin(uTime * 0.41) - uPointer.y * 0.25));
 		vec3 ro = vec3(0.0, 0.0, 5.0);
 		vec3 rd = normalize(vec3(q, 0.0) - ro);
 		vec3 lo = ro, ld = rd;
@@ -194,6 +202,8 @@ void main() {
 			t += d * 0.82;
 		}
 		float cover = 1.0 - smoothstep(0.0015, 0.0015 + 1.6 * pixel, best);
+		// in the opening the flat steel of the mark lies underneath and turns into this
+		cover *= max(smoothstep(0.0, 0.2, uMetal), step(0.001, uReveal));
 		if (cover > 0.0) {
 			vec3 s = lo + ld * at;
 			vec3 n = normalAt(s);
@@ -210,7 +220,7 @@ void main() {
 			float split = 0.018 + 0.05 * rim + 0.02 * uEnergy;
 
 			// the console's flat face would mirror a single tone: give it liquid of its own
-			float face = consoleness();
+			float face = consoleness() * awake;
 			vec2 c = warp(s).xy;
 			vec2 b = abs(c) - 0.76;
 			float inset = 0.24 - length(max(b, 0.0)) - min(max(b.x, b.y), 0.0);
