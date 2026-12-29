@@ -9,7 +9,7 @@
 	}: {
 		cta: Cta;
 		primary?: boolean;
-		/** red etched steel, the metal of the mark's caret */
+		/** the metal of the mark's caret: an outline that lights up as etched steel */
 		forged?: boolean;
 	} = $props();
 </script>
@@ -43,24 +43,33 @@
 		color: var(--on-accent);
 	}
 	.forged {
-		--layer: color-mix(in srgb, var(--ember), light-dark(#000, #fff) 26%);
 		position: relative;
 		isolation: isolate;
 		overflow: hidden;
-		border-color: transparent;
-		background: var(--ember);
-		color: var(--on-accent);
+		border: 1.5px solid currentColor;
+		color: var(--accent);
 		font: 400 1.05rem/1.1 var(--etched);
 		font-variation-settings: 'ETCH' 100;
+		transition-duration: 0.3s;
 	}
+	/* the outlines of the layers of the steel, unlit */
 	.forged::before {
 		content: '';
 		position: absolute;
-		inset: -1px;
+		inset: -2px;
 		z-index: -1;
-		background: var(--layer);
+		background: #ff4b4b;
 		mask: url('/img/bar-etched.svg') center / cover no-repeat;
-		transition: opacity 0.2s ease;
+		opacity: 0;
+		transition: opacity 0.3s ease;
+	}
+	/* the opening reads these colours, while the button itself is hidden */
+	:global(html.pour) .forged {
+		background: var(--ember);
+		color: var(--on-accent);
+	}
+	:global(html.pour) .forged::before {
+		background: color-mix(in srgb, var(--ember), light-dark(#000, #fff) 26%);
 	}
 	@media (hover: hover) {
 		/* not while the opening plays: it reads the colours of the button at rest */
@@ -69,8 +78,14 @@
 			border-color: #ff4b4b;
 			color: #ff4b4b;
 		}
+		:global(html:not(.pour)) .forged:hover {
+			color: #0b0b0d;
+			font-variation-settings: 'ETCH' 0;
+			-webkit-text-stroke: 2px #ff4b4b;
+			paint-order: stroke fill;
+		}
 		:global(html:not(.pour)) .forged:hover::before {
-			opacity: 0;
+			opacity: 0.2;
 		}
 	}
 </style>

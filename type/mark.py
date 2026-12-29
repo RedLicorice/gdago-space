@@ -37,13 +37,13 @@ def svg(etch, fg, ac, bg=None, pad=60, style=''):
 
 
 def bar_layers(w=640, h=170):
-    """Only the dark layers of a bar of steel, up to its very edge: a CSS mask for the hero's button."""
+    """The outlines of the layers of a bar of steel, up to its very edge: a CSS mask for the hero's button."""
     o = ''
     for rs in layers(box(-40, -40, w+40, h+40), 9):
         for r in rs:
             r = spline(np.array(r))
             if len(r) > 2: o += path([[(x, y+1000-h, False) for x, y in r]])
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice"><path fill-rule="evenodd" d="{o}"/></svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" preserveAspectRatio="xMidYMid slice"><path fill="none" stroke="#000" stroke-width="2.4" d="{o}"/></svg>'
 
 if __name__ == '__main__':
     out = sys.argv[1]

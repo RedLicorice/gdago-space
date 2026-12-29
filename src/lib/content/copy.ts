@@ -16,10 +16,7 @@ export const copy = {
 	langToggle: bi('IT', 'EN'),
 	langToggleAria: bi("Passa all'italiano", 'Switch to English'),
 	hero: {
-		title: bi(
-			'I lead projects. I\u00a0never stopped building.',
-			'Guido progetti. Non ho mai smesso di costruire.'
-		),
+		title: bi('Never stop building', 'Never stop building'),
 		lede: bi(
 			'I’m Giuseppe D’Agostino. I bring systems from idea to production: AI agents, embedded devices, distributed software. With my hands still on them.',
 			'Sono Giuseppe D’Agostino. Porto sistemi dall’idea alla produzione: agenti AI, dispositivi embedded, software distribuito. Con le mani ancora in pasta.'
