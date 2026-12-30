@@ -5,6 +5,7 @@ import { homeflow } from './products/homeflow.ts';
 import { minerva } from './products/minerva.ts';
 import { nexusPatch } from './products/nexusPatch.ts';
 import { quizzer } from './products/quizzer.ts';
+import { theBunker } from './products/theBunker.ts';
 import { thingOs } from './products/thingOs.ts';
 import type { FormName } from '#lib/gfx/heroShader.ts';
 import type { Bi, CaseStudy, Project } from './types.ts';
@@ -29,6 +30,17 @@ export const heroForms: { form: FormName; rings: Bi }[] = [
 
 /** "Also running" */
 export const builds: Project[] = [
+	{
+		slug: 'the-bunker',
+		name: 'The Bunker',
+		tags: ['PWA', 'typescript', 'firestore', 'terraform'],
+		desc: bi(
+			'The booking app of a gym. Members reserve their classes from the phone, the owner sets the rules without a developer. From the first request to real members in about two weeks.',
+			'L’app di prenotazione di una palestra. I clienti prenotano le lezioni dal telefono, il gestore cambia le regole senza uno sviluppatore. Dalla prima richiesta ai clienti veri in circa due settimane.'
+		),
+		status: status.seeMore,
+		product: theBunker
+	},
 	{
 		slug: 'quizzer',
 		name: 'Quizzer',
