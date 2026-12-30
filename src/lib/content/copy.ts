@@ -21,7 +21,6 @@ export const copy = {
 			'I’m Giuseppe D’Agostino. I bring systems from idea to production: AI agents, embedded devices, distributed software. With my hands still on them.',
 			'Sono Giuseppe D’Agostino. Porto sistemi dall’idea alla produzione: agenti AI, dispositivi embedded, software distribuito. Con le mani ancora in pasta.'
 		),
-		location: bi('Rome, full remote', 'Roma, full remote'),
 		work: bi('See the work', 'Guarda i lavori'),
 		nextForm: bi('Change the shape', 'Cambia forma'),
 		/** wraps around the rings unless a project is on show: keep the trailing spaces */

@@ -10,7 +10,6 @@
 	let title: HTMLElement;
 	let lede: HTMLElement;
 	let actions: HTMLElement;
-	let location: HTMLElement;
 	let text: HTMLElement;
 
 	const panel = createPanel();
@@ -40,7 +39,6 @@
 		<p class="lede" bind:this={lede}><T v={copy.hero.lede} /></p>
 		<div class="actions" bind:this={actions}>
 			<ButtonLink cta={{ label: copy.hero.work, href: '#work' }} forged />
-			<span class="location" bind:this={location}><T v={copy.hero.location} /></span>
 		</div>
 	</div>
 	<Pour
@@ -50,7 +48,7 @@
 		area={() => text}
 		title={() => title}
 		button={() => actions.firstElementChild as HTMLElement}
-		rest={() => [lede, location]}
+		rest={() => [lede]}
 		ended={settle}
 	/>
 </header>
@@ -88,15 +86,9 @@
 	}
 	.actions {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 14px 24px;
-	}
-	.location {
-		color: var(--muted);
 	}
 	/* while the mark turns into them. If its script never comes, they show up by themselves */
-	:global(.pour) :is(h1, .lede, .location, .actions > :global(a)) {
+	:global(.pour) :is(h1, .lede, .actions > :global(a)) {
 		opacity: 0;
 		animation: show 0.4s 7s forwards;
 	}
