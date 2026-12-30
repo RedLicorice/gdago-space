@@ -1,5 +1,6 @@
 <script lang="ts">
 	import T from './T.svelte';
+	import Ask from './Ask.svelte';
 	import Eye from './Eye.svelte';
 	import ContactCard from './ContactCard.svelte';
 	import { copy } from '#lib/content/copy.ts';
@@ -12,7 +13,7 @@
 {#if eye}<Eye />{/if}
 <footer class="on-ink" id="hello" class:eye>
 	<div class="wrap">
-		{#if !eye}<h2 use:etch><T v={copy.footer.title} /></h2>{/if}
+		{#if !eye}<h2 use:etch><Ask /></h2>{/if}
 		<div class="contacts">
 			<ContactCard label={copy.footer.business} user="recruiting" domain="gdago.space" />
 			<ContactCard label={copy.footer.play} user="contact" domain="gdago.space" />

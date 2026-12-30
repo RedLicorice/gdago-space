@@ -113,7 +113,16 @@ export const copy = {
 		next: bi('Next', 'Prossimo')
 	},
 	footer: {
-		title: bi('Got something to take apart?', 'Hai qualcosa da smontare?'),
+		ask: bi('Got something to', 'Hai qualcosa da'),
+		/** what `ask` ends with, one after the other */
+		verbs: [
+			bi('take apart?', 'smontare?'),
+			bi('build?', 'costruire?'),
+			bi('explore?', 'esplorare?'),
+			bi('study?', 'studiare?'),
+			bi('design?', 'progettare?'),
+			bi('change?', 'cambiare?')
+		],
 		/** wraps around the rings: keep the trailing spaces */
 		rings: bi('LET’S TAKE IT APART TOGETHER  ', 'SMONTIAMOLO INSIEME  '),
 		play: bi('Just curious', 'Solo curiosità'),

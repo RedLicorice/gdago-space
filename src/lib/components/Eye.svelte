@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import T from './T.svelte';
+	import Ask from './Ask.svelte';
 	import ButtonLink from './ButtonLink.svelte';
 	import { gsap, reducedMotion, whileVisible, etch } from '#lib/motion.ts';
 	import { eyeFragment } from '#lib/gfx/eyeShader.ts';
@@ -14,6 +14,8 @@
 	let host: HTMLDivElement;
 	let text: HTMLDivElement;
 	let retype: (() => void) | undefined;
+	/** the question has come out */
+	let asking = $state(false);
 
 	$effect(() => {
 		void i18n.lang;
@@ -67,7 +69,18 @@
 				scrollTrigger: { trigger: track, start: 'top 35%', end: 'bottom bottom', scrub: 0.6 }
 			})
 			.to(open, { by: 1, duration: 0.8, ease: 'power1.inOut' })
-			.fromTo(text, { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1, duration: 0.25 }, 0.5)
+			.fromTo(
+				text,
+				{ autoAlpha: 0, scale: 0.9 },
+				{
+					autoAlpha: 1,
+					scale: 1,
+					duration: 0.25,
+					onStart: () => (asking = true),
+					onReverseComplete: () => (asking = false)
+				},
+				0.5
+			)
 			.to({}, { duration: 0.2 });
 		const stop = whileVisible(host, (time) => {
 			uniforms.uTime.value = time;
@@ -86,7 +99,7 @@
 	<div class="stage">
 		<div class="field" bind:this={host} aria-hidden="true"></div>
 		<div class="text eye-text" bind:this={text}>
-			<h2 use:etch><T v={copy.footer.title} /></h2>
+			<h2 use:etch><Ask playing={asking} centred /></h2>
 			<ButtonLink cta={{ label: copy.nav.hi, href: '#hello' }} primary />
 		</div>
 	</div>
